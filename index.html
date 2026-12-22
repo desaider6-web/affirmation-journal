@@ -124,7 +124,7 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 #moon{position:absolute;top:calc(80px + env(safe-area-inset-top));right:max(22px,14vw);width:clamp(46px,8vw,92px)}
 [data-scene=night] .sun{display:none}
 .sub{width:100%;font-weight:700;color:var(--accent);margin:14px 0 2px}
-#drift{position:absolute;inset:0;container-type:size;z-index:2;overflow:hidden;pointer-events:none}
+#drift{position:absolute;inset:0 0 calc(var(--hill)*.27);container-type:size;z-index:2;overflow:hidden;pointer-events:none}
 .words{z-index:3}
 #drift i{position:absolute;left:var(--x);top:-24px;width:var(--w);opacity:.85;animation:drift var(--t) linear var(--d) infinite}
 #drift svg{display:block;width:100%}
@@ -138,7 +138,7 @@ fieldset i svg *{animation:none!important}
 @keyframes glide{from{transform:translateX(-1500px)}to{transform:translateX(1500px)}}
 @keyframes soar{from{transform:translateY(20px) rotate(-9deg)}to{transform:translateY(-22px) rotate(7deg)}}
 @keyframes wing{0%,58%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}66%{transform:rotate(17deg)}73%{transform:rotate(-15deg)}81%{transform:rotate(13deg)}89%{transform:rotate(-7deg)}}
-@keyframes drift{0%,86%{opacity:.85}0%{transform:translate(0,0) rotate(0)}25%{transform:translate(16vw,27cqh) rotate(110deg)}50%{transform:translate(20vw,53cqh) rotate(170deg)}75%{transform:translate(38vw,80cqh) rotate(290deg)}100%{opacity:0;transform:translate(44vw,108cqh) rotate(380deg)}}
+@keyframes drift{0%,72%{opacity:.85}0%{transform:translate(0,0) rotate(0)}25%{transform:translate(16vw,27cqh) rotate(110deg)}50%{transform:translate(20vw,53cqh) rotate(170deg)}75%{transform:translate(38vw,80cqh) rotate(290deg)}90%{opacity:0}100%{opacity:0;transform:translate(44vw,108cqh) rotate(380deg)}}
 @media (prefers-reduced-motion:reduce){#drift{display:none!important}[data-scene=japan] #petals{display:block}}
 #shoot{display:none;position:absolute;inset:0;overflow:hidden}[data-scene=night] #shoot{display:block}
 #shoot i{position:absolute;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fdf3d700,#fffbe9);opacity:0;transform:rotate(26deg);animation:shoot 11s linear infinite}
