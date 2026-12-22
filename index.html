@@ -17,7 +17,7 @@
 :root[data-scene=blossom]{--sky:light-dark(#ffc4d3,#3d1b3b);--low:light-dark(#ffe9e4,#80466a);--ink:light-dark(#571638,#ffeaf1);--far:light-dark(#ee9db6,#7b4668);--mid:light-dark(#c75f86,#5a2c4d);--land:light-dark(#6e1f45,#35152e);--poppy:#ffb3c9;--accent:#ffc7d8}
 :root[data-scene=lavender]{--sky:light-dark(#cdbcf5,#251c4a);--low:light-dark(#f4e4fa,#5c4691);--ink:light-dark(#2f1a5c,#f2eaff);--far:light-dark(#a78fdc,#57468a);--mid:light-dark(#7a5cbd,#3d2f6c);--land:light-dark(#3b2670,#1f1740);--poppy:#c9a7ff;--accent:#e3cfff}
 :root[data-scene=night]{--sky:#0d1438;--low:#33407c;--ink:#fdf3d7;--far:#3a4a86;--mid:#232f63;--land:#0e1534;--poppy:#f2e3a4;--accent:#f6e3a1}
-[data-scene=japan]{--sky:light-dark(#f7cfc9,#2a2342);--low:light-dark(#fdeee2,#7a4a60);--ink:light-dark(#3b1a2c,#ffeee6);--far:light-dark(#7486b3,#4a5a86);--mid:light-dark(#6fa9b5,#2e5468);--land:light-dark(#2b3f4f,#17222f);--poppy:light-dark(#d8402f,#e2574a);--accent:#ffc2a8}
+[data-scene=japan]{--bloom:#ffaac2;--sky:light-dark(#f7cfc9,#2a2342);--low:light-dark(#fdeee2,#7a4a60);--ink:light-dark(#3b1a2c,#ffeee6);--far:light-dark(#7486b3,#4a5a86);--mid:light-dark(#6fa9b5,#2e5468);--land:light-dark(#2b3f4f,#17222f);--poppy:light-dark(#d8402f,#e2574a);--accent:#ffc2a8}
 [data-scene=germany]{--sky:light-dark(#b4dbec,#17304a);--low:light-dark(#eef6e6,#3f6a78);--ink:light-dark(#17352b,#eefaf0);--far:light-dark(#9db9c9,#3d5d74);--mid:light-dark(#5d9562,#2a5548);--land:light-dark(#1d4a35,#102c22);--poppy:light-dark(#b5483a,#c65c4d);--accent:#ffd88a}
 [data-scene=france]{--sky:light-dark(#cfc9ee,#28264d);--low:light-dark(#ffe6d8,#76527a);--ink:light-dark(#2b2450,#f7eefc);--far:light-dark(#b0a5cf,#544b7c);--mid:light-dark(#7fa07a,#3a5a55);--land:light-dark(#2f3d5c,#181f38);--poppy:light-dark(#5b4a6e,#cdb9dc);--accent:#ffcdb8}
 [data-scene=spain]{--sky:light-dark(#a4d6ec,#40243a);--low:light-dark(#fdeecb,#8f4f45);--ink:light-dark(#4a230f,#fff0dc);--far:light-dark(#e8bd74,#85553f);--mid:light-dark(#d39345,#6a3b2c);--land:light-dark(#7a3418,#3a1a14);--poppy:light-dark(#7d8f4e,#66743f);--accent:#ffd07a}
@@ -41,6 +41,7 @@ h1{font:500 clamp(34px,7vw,52px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
 .sun{position:absolute;left:50%;bottom:calc(var(--hill) - var(--sunsize)*.5);width:var(--sunsize);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%)}
 .hills{display:block;width:100%;height:var(--hill);position:relative;z-index:1;margin-bottom:-1px}
 </style>
+<div id="drift" aria-hidden="true"></div>
 <div id="tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="tab-write" aria-controls="write" aria-selected="true">Write</button>
   <button role="tab" id="tab-book" aria-controls="book" aria-selected="false" tabindex="-1">My journal</button>
@@ -123,6 +124,11 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 #moon{position:absolute;top:calc(80px + env(safe-area-inset-top));right:max(22px,14vw);width:clamp(46px,8vw,92px)}
 [data-scene=night] .sun{display:none}
 .sub{width:100%;font-weight:700;color:var(--accent);margin:14px 0 2px}
+#drift{display:none;position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}[data-scene=japan] #drift{display:block}
+.words,main>*,#book .inside{position:relative;z-index:3}
+#drift i{position:absolute;left:var(--x);top:-24px;width:var(--w);height:calc(var(--w)*.72);background:#ff9fbb;opacity:.85;border-radius:100% 0 100% 20%;animation:drift var(--t) linear var(--d) infinite}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(16vw,27vh) rotate(110deg)}50%{transform:translate(20vw,53vh) rotate(170deg)}75%{transform:translate(38vw,80vh) rotate(290deg)}100%{transform:translate(44vw,108vh) rotate(380deg)}}
+@media (prefers-reduced-motion:reduce){#drift{display:none!important}[data-scene=japan] #petals{display:block}}
 #shoot{display:none;position:absolute;inset:0;overflow:hidden}[data-scene=night] #shoot{display:block}
 #shoot i{position:absolute;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fdf3d700,#fffbe9);opacity:0;transform:rotate(26deg);animation:shoot 11s linear infinite}
 #shoot i:nth-child(1){left:4%;top:20%;animation-delay:1s}#shoot i:nth-child(2){left:46%;top:14%;animation-delay:4.5s}#shoot i:nth-child(3){left:20%;top:42%;animation-delay:8s}
@@ -833,7 +839,7 @@ const wave=(c,y,h,len,off)=>{
 };
 const poppy=`<path d="M0 14Q5 -14 0 -40" stroke="var(--far)" stroke-width="3" fill="none"/><path fill="var(--poppy)" d="M0-34C-26-36-24-62-9-60C-4-68 6-68 10-60C25-62 25-36 0-34Z"/><circle cy="-47" r="6" fill="#43172a"/>`;
 const boat=`<path fill="#fffaf0" d="M-3-62V-12H-34Z"/><path fill="var(--accent)" d="M4-52V-12H28Z"/><path fill="var(--land)" d="M-38-7H36Q28 12 14 12H-20Q-32 12-38-7Z"/>`;
-const cherry=`<path fill="none" stroke="var(--land)" stroke-width="9" stroke-linecap="round" d="M0 30Q5 0 0-36M1-14L-24-46M2-20L26-48"/><g fill="var(--poppy)"><circle cx="-32" cy="-56" r="25"/><circle cx="32" cy="-58" r="26"/><circle cy="-50" r="24"/><circle cx="-13" cy="-80" r="26"/><circle cx="17" cy="-82" r="24"/></g><g fill="#fff" fill-opacity=".55"><circle cx="-36" cy="-62" r="5"/><circle cx="-12" cy="-88" r="6"/><circle cx="20" cy="-74" r="5"/><circle cx="38" cy="-60" r="6"/><circle cx="-6" cy="-54" r="5"/></g>`;
+const cherry=`<path fill="none" stroke="var(--land)" stroke-width="9" stroke-linecap="round" d="M0 30Q5 0 0-36M1-14L-24-46M2-20L26-48"/><g fill="var(--bloom,var(--poppy))"><circle cx="-32" cy="-56" r="25"/><circle cx="32" cy="-58" r="26"/><circle cy="-50" r="24"/><circle cx="-13" cy="-80" r="26"/><circle cx="17" cy="-82" r="24"/></g><g fill="#fff" fill-opacity=".55"><circle cx="-36" cy="-62" r="5"/><circle cx="-12" cy="-88" r="6"/><circle cx="20" cy="-74" r="5"/><circle cx="38" cy="-60" r="6"/><circle cx="-6" cy="-54" r="5"/></g>`;
 const sprig=`<path stroke="var(--far)" stroke-width="3" fill="none" d="M0 34Q4 0 0-60"/><g fill="var(--poppy)">${[-10,-24,-38,-52].map((y,i)=>`<ellipse cx="-7" cy="${y}" rx="${8-i}" ry="6"/><ellipse cx="7" cy="${y-5}" rx="${8-i}" ry="6"/>`).join("")}<ellipse cy="-66" rx="5" ry="8"/></g>`;
 const pine=`<path fill="var(--land)" d="M0-78L17-44H9L25-14H13L32 24H-32L-13-14H-25L-9-44H-17Z"/>`;
 const art={
@@ -846,7 +852,7 @@ const art={
 // Around the world
 const ripple=(...l)=>`<path stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" d="${l.map(([x,y,w])=>`M${x} ${y}h${w}`).join("")}"/>`;
 const torii=`<path fill="var(--poppy)" d="M-54-92Q0-80 54-92L50-78Q0-68-50-78ZM-42-62H42V-54H-42ZM-5-74H5V-58H-5ZM-33-74H-23L-26 0H-37ZM23-74H33L37 0H26Z"/>`;
-const pagoda=`<path fill="var(--land)" d="M-2-112H2V-92H-2ZM0-98L30-78H-30ZM-15-78H15V-66H-15ZM0-74L38-52H-38ZM-19-52H19V-38H-19ZM0-48L46-24H-46ZM-24-24H24V0H-24Z"/>`;
+const pagoda=`<path fill="var(--poppy)" d="M-2-162H2V-130H-2Z"/>${[0,1,2,3,4].map(i=>{const y=-i*27,w=25-i*3,o=44-i*4;return `<path fill="#fffaf0" d="M${-w} ${y}V${y-18}H${w}V${y}Z"/><path fill="var(--poppy)" d="M${-w} ${y}V${y-18}h4V${y}ZM${w-4} ${y}V${y-18}h4V${y}ZM-5 ${y}V${y-12}H5V${y}ZM${-o} ${y-14}Q${-w} ${y-18} ${-w+6} ${y-29}H${w-6}Q${w} ${y-18} ${o} ${y-14}Z"/>`}).join("")}`;
 const castle=`<g fill="#fffaf0"><path d="M-54-40H54V0H-54ZM-60-66H-38V0H-60ZM-20-74H6V0H-20ZM14-96H30V0H14ZM40-58H60V0H40Z"/></g><g fill="var(--poppy)"><path d="M-64-66L-49-98L-34-66ZM-24-74L-7-98L10-74ZM11-96L22-132L33-96ZM36-58L50-86L64-58Z"/></g><g fill="var(--land)" fill-opacity=".7"><path d="M-52-54h6v12h-6ZM-10-60h6v12h-6ZM19-84h6v12h-6ZM47-46h6v12h-6ZM-9 0V-16Q-3-26 3-16V0Z"/></g>`;
 const tower=`<path fill="none" stroke="var(--poppy)" stroke-width="4" d="M0-160V-184"/><path fill="var(--poppy)" fill-rule="evenodd" d="M-60 0C-30-44-13-96-5-166H5C13-96 30-44 60 0H36C27-32-27-32-36 0ZM-15-60H15L8-90H-8Z"/><path fill="var(--poppy)" d="M-37-54H37V-46H-37ZM-20-100H20V-93H-20ZM-9-166H9V-159H-9Z"/>`;
 const house=`<path fill="var(--far)" d="M-46 0V-44H46V0ZM-46-46L-38-64H38L46-46ZM20-60V-76H30V-60Z"/><path fill="var(--sun)" fill-opacity=".75" d="M-34-34h9v14h-9ZM-14-34h9v14h-9ZM6-34h9v14h-9ZM26-34h9v14h-9Z"/>`;
@@ -858,7 +864,7 @@ const cypress=`<path fill="var(--land)" d="M0 0Q-13-8-9-32Q-6-56 0-66Q6-56 9-32Q
 const marigold=`<path stroke="var(--mid)" stroke-width="3" d="M0 14V-10"/><circle cy="-16" r="10" fill="var(--poppy)"/><circle cy="-16" r="4.5" fill="var(--accent)"/>`;
 const taj=`<g fill="#fffaf0"><path d="M-158-10H158V0H-158ZM-82-62H82V-10H-82ZM-24-70H24V-10H-24ZM-30-66C-54-94-22-112 0-132C22-112 54-94 30-66ZM-68-62C-80-78-64-84-56-94C-48-84-32-78-44-62ZM44-62C32-78 48-84 56-94C64-84 80-78 68-62Z"/>${[-140,-108,108,140].map((x,i)=>`<path d="M${x-5} -10L${x-4} ${i%3?-84:-98}H${x+4}L${x+5} -10ZM${x-8} ${i%3?-84:-98}Q${x} ${i%3?-104:-118} ${x+8} ${i%3?-84:-98}Z"/>`).join("")}</g><path stroke="var(--sun)" stroke-width="3" d="M0-130V-142"/><path fill="var(--far)" d="M-14-10V-38Q-12-48 0-56Q12-48 14-38V-10ZM-64-10V-28Q-54-44-44-28V-10ZM44-10V-28Q54-44 64-28V-10Z"/>`;
 Object.assign(art,{
-  japan:()=>`<path fill="var(--far)" fill-opacity=".5" d="M0 118Q150 70 330 128T640 140T940 120T1200 108V210H0Z"/>`+`<path fill="var(--far)" d="M330 156C470 124 540 46 572 20Q600 12 628 20C660 46 730 124 870 156Z"/><path fill="#fffaf0" d="M572 20Q600 12 628 20C641 31 655 46 670 62L650 56L636 74L618 56L600 78L582 56L564 74L550 56L530 62C545 46 559 31 572 20Z"/>`+layer("mid","M0 148H1200")+ripple([410,164,60],[560,160,80],[620,174,50],[830,166,70],[190,166,80],[1010,170,60])+put([[735,186,1]],torii)+layer("land","M0 172Q180 156 400 184T760 198T1200 170")+put([[448,188,.95],[130,172,1.1]],pagoda),
+  japan:()=>`<path fill="var(--far)" fill-opacity=".5" d="M0 118Q150 70 330 128T640 140T940 120T1200 108V210H0Z"/>`+`<path fill="var(--far)" d="M330 156C470 124 540 46 572 20Q600 12 628 20C660 46 730 124 870 156Z"/><path fill="#fffaf0" d="M572 20Q600 12 628 20C641 31 655 46 670 62L650 56L636 74L618 56L600 78L582 56L564 74L550 56L530 62C545 46 559 31 572 20Z"/>`+layer("mid","M0 148H1200")+ripple([410,164,60],[560,160,80],[620,174,50],[830,166,70],[190,166,80],[1010,170,60])+put([[728,186,.95]],torii)+layer("land","M0 172Q180 156 400 184T760 198T1200 170")+put([[452,190,1]],pagoda)+put([[392,186,.8],[512,192,.55],[668,198,.5],[800,192,1],[60,180,1],[170,174,.75],[275,176,1.1],[345,182,.7],[905,186,.75],[1010,182,1.1],[1120,176,.85]],cherry),
   germany:()=>layer("far","M0 120L110 50L210 108L330 34L450 110L560 52L660 112L800 40L930 112L1060 44L1200 112")+layer("mid","M0 150C200 120 380 168 540 146C620 134 640 106 700 106S800 140 900 150S1100 120 1200 140")+put([[706,116,.86]],castle)+layer("land","M0 184C260 160 480 194 700 178S1040 164 1200 184")+put([[60,176,1],[150,174,.8],[250,172,1.15],[330,174,.8],[410,180,1.1],[462,184,.8],[520,186,.6],[800,176,.8],[860,172,1.1],[960,172,.8],[1060,170,1.1],[1150,176,.85]],pine),
   france:()=>put([[-10,160,1.2],[100,160,1],[205,160,1.25],[310,160,1],[410,160,1.2],[505,160,.9],[695,160,.9],[790,160,1.2],[890,160,1],[995,160,1.25],[1100,160,1],[1205,160,1.2]],house)+layer("mid","M0 158Q600 146 1200 158")+put([[600,192,1]],tower)+put([[150,186,1],[250,188,.8],[350,186,1],[430,186,.95],[490,190,.75],[710,190,.75],[772,186,.95],[860,186,1],[960,188,.8],[1060,186,1]],tree)+layer("land","M0 184Q300 176 600 184T1200 182"),
   spain:()=>layer("far","M0 100C200 40 360 120 560 104S860 50 1200 104")+put([[610,108,.5],[300,100,.55]],mill)+layer("mid","M0 134C180 150 330 112 470 124S700 156 800 128S1060 130 1200 150")+put([[462,132,.95],[768,146,1.1],[1010,138,.95],[150,146,1]],mill)+put([[540,150,.8],[590,156,.65],[680,156,.8],[880,140,.8],[340,136,.8],[250,146,.7],[1110,150,.85]],olive)+layer("land","M0 184C260 160 480 194 700 176S1040 166 1200 184"),
@@ -921,7 +927,8 @@ $("file").onchange=async e=>{
 };
 $("own").oninput=e=>paint(e.target.value);
 $("stars").innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${(i*61.8)%100}%" cy="${(i*37.3)%82}%" r="${1+i%3*.6}" fill="#fdf3d7" opacity="${.5+i%4*.15}"/>`).join("");
-$("petals").innerHTML=Array.from({length:22},(_,i)=>`<svg x="${(i*61.8+7)%100}%" y="${12+(i*37.3)%70}%" overflow="visible"><path transform="rotate(${i*47}) scale(${.7+i%3*.25})" fill="var(--far)" fill-opacity=".6" d="M0 0Q8-9 16 0Q8 7 0 0Z"/></svg>`).join("");
+$("drift").innerHTML=Array.from({length:20},(_,i)=>{const t=13+i*7%10;return `<i style="--x:${(i*61.8)%130-35}%;--w:${11+i%4*2.5}px;--t:${t}s;--d:${-(i*.37%1*t).toFixed(1)}s"></i>`}).join("");
+$("petals").innerHTML=Array.from({length:22},(_,i)=>`<svg x="${(i*61.8+7)%100}%" y="${12+(i*37.3)%70}%" overflow="visible"><path transform="rotate(${i*47}) scale(${.7+i%3*.25})" fill="var(--bloom,var(--far))" fill-opacity=".6" d="M0 0Q8-9 16 0Q8 7 0 0Z"/></svg>`).join("");
 let saved;try{saved=localStorage.getItem("scene")}catch{}
 paint(saved||"sunrise");
 // Move to the new day if the page was left open overnight, but never while someone is writing
