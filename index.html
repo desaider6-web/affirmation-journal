@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daily affirmation journal</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -35,7 +35,7 @@ h1{font:500 clamp(34px,7vw,52px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
 .sun{position:absolute;left:50%;bottom:20px;width:min(440px,88vw);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%)}
 .hills{display:block;width:100%;height:clamp(120px,22vh,210px);position:relative;z-index:1;margin-bottom:-1px}
 </style>
-<header class="sky">
+<header class="sky" id="skybox">
   <svg id="stars" aria-hidden="true"></svg>
   <div class="sun"></div>
   <div class="words" aria-live="polite">
@@ -89,7 +89,16 @@ fieldset button:hover:not([aria-pressed=true]),.own:hover{background:#ffffff17!i
 dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--land);color:#fff6e6}
 dialog::backdrop{background:var(--land)}
 .top{position:sticky;top:0;z-index:2;background:var(--land);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
-.top h2{font:500 28px/1.2 Fraunces,Georgia,serif}
+html{scroll-padding-bottom:90px}#write,#book{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;gap:10px;padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:var(--land);border-top:1px solid #ffffff3d}
+#tabs button{flex:1;max-width:240px;min-height:48px;border-color:transparent}
+#tabs [aria-selected=true]{background:var(--accent);color:#1c1a2e}
+#book{background:var(--land);color:#fff6e6;flex:1 0 auto;padding-top:calc(28px + env(safe-area-inset-top))}
+#booktitle{font:500 34px/1.2 Fraunces,Georgia,serif;text-align:center}
+#deeper{list-style:none;margin:0;padding:0;max-width:30em;display:grid;gap:10px;font-size:19px;color:var(--ask,#fff6e6)}#deeper:empty{display:none}
+#deeper li{border-top:1px solid #ffffff3d;padding-top:10px;text-wrap:pretty}
+details{width:100%;margin-top:14px}summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:46px;padding:10px;width:fit-content;margin:0 auto;border-radius:12px}
+summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 .inside{max-width:680px;margin:0 auto;padding:4px 20px 48px;display:grid;gap:18px}
 .inside h3{font:500 23px/1.3 Fraunces,Georgia,serif;color:var(--accent);margin:14px 0 0}
 .card{background:#fffaf0;color:#2b1a22;border-radius:18px;padding:18px;display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
@@ -106,17 +115,17 @@ dialog::backdrop{background:var(--land)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button:disabled{opacity:.45;cursor:default}
 </style>
-<main>
+<main id="write">
   <h2>Write about it in your journal</h2>
   <p id="ask" aria-live="polite"></p>
-  <button id="fav" aria-pressed="false">♡ Add to favorites</button>
+  <ul id="deeper" aria-live="polite"></ul>
+  <div class="row"><button id="deep">Go deeper</button><button id="fav" aria-pressed="false">♡ Add to favorites</button></div>
   <div id="entry">
     <textarea id="text" aria-label="Your journal entry" placeholder="Write here, or scan a page from your paper journal."></textarea>
     <div class="row"><button id="scan">Scan my page</button><button id="add">Add a picture</button></div>
     <p id="status" role="status"></p>
     <div id="pics" class="pics"></div>
   </div>
-  <div class="row"><button id="look">Look back</button><button id="favs">Favorites</button></div>
   <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-label="Take a photo of your page">
   <input type="file" id="addfile" accept="image/*" multiple hidden aria-label="Choose pictures">
   <button id="shuffle">Shuffle prompt</button>
@@ -125,6 +134,8 @@ button:disabled{opacity:.45;cursor:default}
     <button id="today">Today</button>
     <button id="next">Day after</button>
   </nav>
+  <details>
+  <summary>Background and colors</summary>
   <fieldset id="scenes">
     <legend>Background</legend>
     <label class="own" id="ownbox"><input type="color" id="own" value="#f4a6a0">My color</label>
@@ -140,10 +151,12 @@ button:disabled{opacity:.45;cursor:default}
     <label class="own"><input type="color" id="ask-color">Prompt text</label>
   </fieldset>
   <button id="reset" hidden>Reset colors</button>
+  </details>
 </main>
-<dialog id="book" aria-labelledby="booktitle">
-  <div class="top"><h2 id="booktitle"></h2><button data-close>Close</button></div>
+<section id="book" hidden aria-labelledby="tab-book">
   <div class="inside">
+    <h2 id="booktitle">My journal</h2>
+    <div class="row"><button id="look" aria-pressed="true">What I wrote</button><button id="favs" aria-pressed="false">Favorites</button></div>
     <div class="row" id="yearrow"><label>Year <select id="year"></select></label></div>
     <div id="list" class="inside" style="padding:0;width:100%"></div>
     <div id="safe" class="inside" style="padding:0">
@@ -154,381 +167,385 @@ button:disabled{opacity:.45;cursor:default}
       <input type="file" id="restorefile" hidden aria-label="Choose a backup file">
     </div>
   </div>
-</dialog>
+</section>
+<div id="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-write" aria-controls="write" aria-selected="true">Write</button>
+  <button role="tab" id="tab-book" aria-controls="book" aria-selected="false" tabindex="-1">My journal</button>
+</div>
 <dialog id="viewer" aria-label="Journal picture">
   <div class="top"><button id="removepic">Remove picture</button><button data-close>Close</button></div>
   <div class="inside"><img id="big" alt="Journal page"></div>
 </dialog>
 <script>
 {
-// To add a day, add a line: ["affirmation", "journal prompt"]
+// To add a day, add a line: ["affirmation", "journal prompt", "deeper question"]
 const days=[
-["I am allowed to take up space.","Where in your life would you like to speak up or be seen a little more?"],
-["I notice small good things.","List five small things from the last day that made you smile. Pick one and describe it."],
-["I am stronger than I realize.","Write about a hard moment you got through. What helped you keep going?"],
-["Rest is something I deserve.","What does real rest look like for you? How could you make room for some this week?"],
-["I am proud of how far I've come.","What would you from ten years ago be amazed to see in your life today?"],
-["I can begin again at any moment.","What would you like a fresh start with? What is the smallest first step?"],
-["My kindness makes a difference.","Remember a time you helped someone. How did it feel, for them and for you?"],
-["I trust my own judgment.","Write about a decision you made that turned out to be right for you."],
-["I am enough, exactly as I am.","Name three things you like about yourself that have nothing to do with getting things done."],
-["I make room for joy.","What activity makes you lose track of time? When could you do it next?"],
-["I can let go of what I can't control.","What are you carrying that isn't yours to fix? Write it down, then write what you'd rather hold."],
-["I am still learning and growing.","What is something you've learned recently, about the world or about yourself?"],
-["My voice matters.","What is something you believe strongly? Write it as if everyone were listening."],
-["I speak to myself with kindness.","What would you tell a good friend who had your week? Now write it to yourself."],
-["I welcome calm into my day.","Describe the most peaceful place you've ever been, using all five senses."],
-["I am worthy of love and care.","Who makes you feel cared for? What do they do that means the most?"],
-["Progress matters more than perfection.","What is something you've been putting off until it's perfect? What would good enough look like?"],
-["I bring something no one else can.","What do people often come to you for? What does that say about you?"],
-["I am grateful for my body.","Write a thank-you note to your body for something it lets you do."],
-["I choose what I give my energy to.","What gives you energy, and what drains it? What is one thing you could trade?"],
-["I am allowed to change my mind.","What did you once feel sure about that you see differently now?"],
-["Good things are ahead of me.","What are you looking forward to? Describe how you hope it goes."],
-["I can do hard things.","What feels hard right now? List what you already have that can help."],
-["My home holds good memories.","Pick one object in your home and write the story behind it."],
-["I am a good friend.","Write about a friendship that shaped you. What have you given each other?"],
-["I set boundaries with love.","Where could you say no a little more often? Write the exact words you might use."],
-["I am creative.","What do you enjoy making, whether it's food, a garden, a plan or a story? What would you try next?"],
-["I forgive myself for not being perfect.","What mistake are you ready to stop carrying? What did it teach you?"],
-["I am present in this moment.","Look around you right now. Write down everything you see, hear and feel."],
-["Laughter lives in my life.","What is the hardest you've ever laughed? Tell the whole story."],
-["I celebrate my small wins.","What went well this week, even a tiny bit? Why did it go well?"],
-["I honor what I need.","What do you need more of right now? Who or what could help you get it?"],
-["I am brave.","Write about a time you were nervous and did it anyway."],
-["My past has made me wise.","What advice would you give yourself at twenty?"],
-["I find beauty in ordinary days.","Describe an ordinary part of your routine as though it were a scene in a film."],
-["I am open to new things.","What is something you've always been curious to try? What's stopping you?"],
-["I am surrounded by things to be thankful for.","Choose one person, one place and one thing you're thankful for, and say why."],
-["I move at my own pace.","Where do you feel rushed? What would it look like to slow down there?"],
-["I let myself dream.","If you had a free month and no worries, how would you spend it?"],
-["I am a calming presence.","When have you helped someone feel safe or steady? How did you do it?"],
-["My feelings are worth listening to.","How are you really feeling today? Write without stopping for five minutes."],
-["I carry the love of the people around me.","Write about a kind thing someone once said that you've never forgotten."],
-["I can ask for help.","What could someone take off your plate this week? How would you ask?"],
-["I am more than my to-do list.","Describe yourself without mentioning any jobs, chores or roles."],
-["Today holds something good.","What is one good thing you can make happen before the day ends?"],
-["I trust the timing of my life.","Write about something that worked out better because it took a while."],
-["I nourish myself.","What meal feels like comfort to you? Write about where that feeling comes from."],
-["I am resilient.","What is a setback that led you somewhere better?"],
-["Music lifts me.","What song takes you straight back to a moment? Describe that moment."],
-["I live by what matters to me.","Name your three most important values. Where did each one show up lately?"],
-["I am worth the time I spend on myself.","Plan a perfect afternoon just for you, hour by hour."],
-["I see the good in others.","Think of someone you saw recently. What do you admire about them?"],
-["Nature steadies me.","What is your favorite season? Write about a memory that belongs to it."],
-["I am free to be playful.","What did you love doing as a child? How could you bring a bit of it back?"],
-["I handle one thing at a time.","What is on your mind? List it all, then circle the one thing that matters today."],
-["My story is worth telling.","Write about a day you would happily live again."],
-["I am becoming who I want to be.","Describe yourself a year from now. What is different, and what is the same?"],
-["I give without losing myself.","How do you take care of others? How can you take care of yourself the same way?"],
-["I have traditions worth keeping.","Which tradition means the most to you? What makes it special?"],
-["I end the day with a gentle heart.","What can you set down tonight? What do you want to carry into tomorrow?"],
-["I greet this day with an open mind.","What would make today feel worthwhile? Keep it simple."],
-["I am at home in myself.","When do you feel most like yourself? Who are you with, and what are you doing?"],
-["I can be both soft and strong.","Write about a time being gentle took real strength."],
-["I trust myself to figure it out.","What problem did you once solve in your own clever way?"],
-["I have so much to offer.","What skill of yours do you take for granted? Who has benefited from it?"],
-["I choose peace over worry.","Write down one worry. What is the most likely way it turns out?"],
-["I am allowed to say what I need.","What have you been hoping someone would notice? How could you tell them?"],
-["Every day teaches me something.","What did yesterday teach you?"],
-["I am patient with myself.","What is taking longer than you'd like? What progress can you already see?"],
-["I deserve good things.","What is something nice you've been putting off giving yourself?"],
-["My curiosity keeps me young.","What question would you love to know the answer to? Why that one?"],
-["I bring warmth into a room.","How do you make people feel welcome? Who taught you that?"],
-["I am grateful for this morning.","Describe your ideal morning from the moment you wake up."],
-["I let go of comparison.","What do you have that you once wished for?"],
-["I am a work of art in progress.","If your life were a painting, what colors would be in it right now?"],
-["I listen to my heart.","What has your heart been trying to tell you lately?"],
-["I am allowed to be happy.","What does happiness feel like in your body? When did you last feel it?"],
-["I meet challenges with a clear head.","What helps you calm down when things get stressful? Make a list to keep."],
-["I am thoughtful.","What is the most thoughtful gift you've ever given? How did you think of it?"],
-["My hands have done good work.","What have your hands made, mended or cared for that you're proud of?"],
-["I welcome a little adventure.","Write about a trip that surprised you."],
-["I have earned my confidence.","What do you do well now that once felt impossible?"],
-["I am gentle with my heart.","What helps you feel better on a heavy day?"],
-["I choose to see possibility.","Finish this sentence ten ways: wouldn't it be nice if..."],
-["I am dependable.","Who counts on you? What do you like about being someone people can trust?"],
-["I can enjoy my own company.","What is your favorite thing to do alone?"],
-["I give myself credit.","Write yourself a short award speech for something you did this month."],
-["The simple life can be a rich one.","Which simple pleasures would you never want to give up?"],
-["I am full of good ideas.","What idea keeps coming back to you? What would it take to try it?"],
-["I belong.","Where have you felt a true sense of belonging? What made it feel that way?"],
-["I can hold hope and patience together.","What are you waiting for? How can you enjoy the waiting?"],
-["I appreciate how I've been shaped.","Which place you've lived has shaped you most? How?"],
-["I am a safe place for my own thoughts.","Write about something you've been thinking but haven't said out loud."],
-["I put care into what I do.","What do you do with extra care, even when nobody notices?"],
-["I am allowed to outgrow things.","What habit or belief no longer fits you? What would you like in its place?"],
-["I make the world a bit brighter.","How did you brighten someone's day recently, or how could you tomorrow?"],
-["I breathe, and I begin.","Take three slow breaths. What is the first thing that comes to mind?"],
-["I am generous.","What is something you love to share with others?"],
-["I keep promises to myself.","What is one small promise you can make to yourself this week and keep?"],
-["I am wiser than I was yesterday.","What is the best advice you've ever received? Have you followed it?"],
-["I have a great sense of humor.","What always makes you laugh, no matter how many times you've seen or heard it?"],
-["I choose words that build me up.","What word do you want to guide you this month? Why that one?"],
-["I find comfort in small rituals.","Describe a small ritual that makes your day better."],
-["I am capable of wonderful things.","What would you try if you knew it would go well?"],
-["I respect my limits.","What are the early signs that you're doing too much? What helps?"],
-["I treasure my memories.","Write about a photograph you love. What was happening just outside the frame?"],
-["I am interesting.","What are five things about you that would surprise a new friend?"],
-["I am led by love.","What does love look like in everyday actions?"],
-["I am allowed to do less.","What could you skip this week that nobody would miss?"],
-["I look for the lesson, not the blame.","Think of something that didn't go to plan. What would you do the same again?"],
-["My taste is my own.","Describe your style, at home or in what you wear. Where does it come from?"],
-["I am excited to see what's next.","List ten things you'd still love to see, do or learn."],
-["I savor good food and good company.","Who would be at your dream dinner table, and what would you serve?"],
-["I can find quiet anywhere.","Where do you go, in real life or in your mind, when you need quiet?"],
-["I am a careful listener.","What is something important someone told you recently? What did you hear beneath the words?"],
-["I stand by my values.","When did you do the right thing even though it was hard?"],
-["I am thankful for my teachers.","Who taught you something you still use today? Write them a few lines."],
-["I trust that my effort counts.","What have you been working at quietly? Who might notice in time?"],
-["I let beauty in.","What is the most beautiful thing you've seen this week?"],
-["I am allowed to be a beginner.","When were you last new at something? What was fun about it?"],
-["I am steady in changing times.","What has stayed the same about you through every change?"],
-["I choose people who lift me up.","Who leaves you feeling lighter after you talk? What do they do?"],
-["I welcome compliments.","What is a compliment you've never forgotten? Do you believe it?"],
-["I am the author of my days.","If this season of your life were a chapter, what would its title be?"],
-["I carry sunshine with me.","Write about the best summer you remember."],
-["I am courageous in small ways.","What small brave thing could you do this week?"],
-["I am allowed to feel proud.","Which achievement of yours deserves more celebration than it got?"],
-["I can turn a day around.","What are three things that reliably lift your mood?"],
-["I am connected to those who came before me.","What have you learned or inherited from an older person in your life?"],
-["I notice how far kindness travels.","Write about a stranger's kindness that stayed with you."],
-["I am good at making things cozy.","Describe the coziest evening you can imagine."],
-["I give my dreams my attention.","What is a dream you set aside? Does any part of it still call to you?"],
-["I trust my first steps.","What is one thing you could start in the next ten minutes?"],
-["I am free of other people's expectations.","What do you do because you should? What would you do because you want to?"],
-["I keep my heart open.","What is something you've come to love that you didn't expect to?"],
-["I am rich in experience.","What are three moments that made you who you are?"],
-["I make time for what I love.","Look at your last week. Where did the good time go?"],
-["I am allowed to be still.","Sit quietly for two minutes. Then write about what you noticed."],
-["I have a gift for caring.","How do you show people you love them? How do you like to be shown?"],
-["I see myself clearly and kindly.","How would someone who loves you describe you?"],
-["I am more adaptable than I think.","What change turned out better than you feared?"],
-["Books and stories enrich me.","Which book, film or story has stayed with you? What did it give you?"],
-["I leave room for surprise.","What is the best surprise you've ever had?"],
-["I am at peace with unfinished things.","What can stay unfinished for now, and why is that all right?"],
-["I nurture what I want to grow.","What in your life needs a little watering right now?"],
-["I am a source of comfort.","What do you say or do when someone you love is sad? Do you do it for yourself too?"],
-["I choose to begin with thanks.","Write about something you use every day and would miss if it were gone."],
-["I am true to myself.","When did you last choose what was right for you over what was easy?"],
-["I am allowed to ask for more.","What would you like more of in your days? What would you like less of?"],
-["I have something to teach.","What is one lesson from your life you'd want to pass on?"],
-["I am lighter when I let go.","What could you clear out this week, from a drawer, a schedule or your mind?"],
-["I look after my peace.","What disturbs your peace most often? What is one way to protect it?"],
-["I am moved by little wonders.","What did you find magical as a child? What feels magical now?"],
-["I can be proud and still be growing.","What are you good at that you'd like to be even better at?"],
-["I am a friend to myself.","How could you be a better friend to yourself this week?"],
-["I live with intention.","How do you want to feel at the end of this week? What would help you get there?"],
-["I am remembered with love.","What do you hope people say when they tell stories about you?"],
-["I welcome the season I'm in.","What is good about this exact time in your life?"],
-["I hold on to hope.","What gives you hope? Write down everything that comes to mind."],
-["I love the life I am building.","What part of your life would you choose all over again?"],
-["I wake up with something to give.","What can you offer the world today, even something tiny?"],
-["I am the calm in my own storm.","What does calm sound like, look like and smell like to you?"],
-["I am allowed to change.","How are you different from who you were five years ago? Which change do you like best?"],
-["I trust my intuition.","When did a gut feeling turn out to be right?"],
-["I am good company.","If you met yourself at a party, what would you enjoy about the conversation?"],
-["I have survived every hard day so far.","What got you through your last hard day?"],
-["I choose progress today.","What would moving one inch forward look like today?"],
-["I am thankful for clean water and warm light.","Which everyday comforts would your great-grandparents marvel at?"],
-["I can say no and still be kind.","What did you last say yes to that you wish you hadn't? What would you say now?"],
-["I deserve a slow morning.","What would you do with an extra hour every morning?"],
-["I let my light show.","What talent do you tend to hide? Why not show it?"],
-["I am fair to myself.","What do you judge yourself for that you'd easily forgive in someone else?"],
-["I create my own luck.","Write about a lucky moment. What part did you play in it?"],
-["I am grounded.","What keeps your feet on the ground when life gets busy?"],
-["I enjoy the journey.","What part of a current project or goal do you actually enjoy?"],
-["My presence is a gift.","When has simply being there been enough for someone?"],
-["I am allowed to dream big.","What is your boldest wish? Write it without any buts."],
-["I take care of future me.","What could you do today that you'd thank yourself for next week?"],
-["I am a lifelong student.","If you could take any class, what would it be? What draws you to it?"],
-["I look at myself with love.","What do you like about your face, your hands or your smile?"],
-["I am patient with others.","Who tests your patience? What might their day be like?"],
-["I find my own rhythm.","What time of day are you at your best? How do you use it?"],
-["I am allowed to celebrate for no reason.","Invent a holiday. What is it for, and how do people celebrate?"],
-["I let good moments last.","Describe a recent good moment in slow motion."],
-["I am honest with myself.","What truth have you been stepping around? What would it feel like to face it?"],
-["I am surrounded by possibility.","What door is open to you right now that wasn't a year ago?"],
-["I have the right to rest.","What makes it hard for you to rest? What would make it easier?"],
-["I appreciate my senses.","What are your favorite smell, sound, taste, texture and sight?"],
-["I turn worry into action.","What is one worry you can do something about? What is the first step?"],
-["I am a keeper of stories.","What family story deserves to be written down? Start it here."],
-["I am more than enough for today.","What would enough look like today? Define it for yourself."],
-["I love with my whole heart.","Who or what do you love most fiercely?"],
-["I can be uncertain and still move forward.","What are you unsure about? What do you know for certain?"],
-["I am worthy without earning it.","When do you feel valued just for being you?"],
-["I choose thoughts that help me.","Which thought keeps looping lately? Write a kinder version of it."],
-["I bloom in my own time.","What are you a late bloomer at, and proud of it?"],
-["I respect my own time.","What takes more of your time than it deserves?"],
-["I can learn from anyone.","What has a child or a younger person taught you?"],
-["I am at ease with silence.","How do you feel in silence? What comes up when it's quiet?"],
-["I am a good judge of what I need.","What did you need today that you gave yourself?"],
-["I make beautiful things out of what I have.","When did you make something great out of very little?"],
-["I am brave enough to be seen.","What part of yourself would you like people to know better?"],
-["I return to what matters.","What have you drifted from that you'd like to come back to?"],
-["I am hopeful about people.","Write about someone who restored your faith in others."],
-["I welcome today as it is.","What is today really like so far? Describe it without judging it."],
-["I have a strong foundation.","What are the four things your life rests on?"],
-["I am quick to notice beauty.","Look out of the nearest window. What is lovely out there?"],
-["I let myself be helped.","Who has shown up for you? How did it feel to let them?"],
-["I give my best, and my best changes.","What does your best look like on a low day? On a great day?"],
-["I have wonderful taste in friends.","Pick three friends and describe each in one sentence."],
-["I am allowed to take the scenic route.","When did a detour turn into something good?"],
-["My mind is a garden.","What thoughts would you like to plant? Which would you like to weed out?"],
-["I am a problem solver.","What small annoyance at home could you fix this week?"],
-["I hold my head high.","When have you walked into a room feeling great? What made the difference?"],
-["I have time for what matters.","What would you do today if you did only three things?"],
-["I am proud of my roots.","What do you love about where you come from?"],
-["I am free to start small.","What big thing could you do a tiny version of today?"],
-["I am loved more than I know.","What quiet signs of love have you noticed lately?"],
-["I bring order where I need it.","Which corner of your home feels best to you? Why?"],
-["I choose courage over comfort.","When did stepping out of your comfort zone pay off?"],
-["I am good at beginnings.","Write the first paragraph of a story about someone like you."],
-["I am good at endings, too.","What have you finished that felt satisfying? Describe the last moment."],
-["I am allowed to have favorites.","List your favorite color, word, place, meal and day. Explain one."],
-["I greet myself like an old friend.","What would you and your younger self talk about over tea?"],
-["I can be happy for others.","Whose good news made you happy recently? Why?"],
-["I pay attention to my life.","What did you notice today that you usually miss?"],
-["I let myself be surprised by joy.","When did joy last sneak up on you?"],
-["I respect the work I do.","What work of yours goes unseen? Describe it with pride."],
-["I carry myself with grace.","When did you handle something awkward or difficult well?"],
-["I am allowed to feel what I feel.","Name three feelings from today. Where did each one come from?"],
-["I trust in fresh starts.","What does a fresh start look like for you: a clean desk, a new notebook, a long walk?"],
-["I am a bright spot for someone.","Who smiles when they see you? What do you bring out in each other?"],
-["I value my own opinion.","What popular thing do you simply not enjoy? What do you love instead?"],
-["I have weathered storms.","What did a difficult season teach you about yourself?"],
-["I am building something good.","What are you slowly building: a home, a skill, a family, a life?"],
-["I find strength in stillness.","Where in your home could you sit quietly for ten minutes? What would you think about?"],
-["I am allowed to be proud of ordinary things.","What everyday task do you do really well?"],
-["I embrace my quirks.","What odd little habit of yours is actually charming?"],
-["I see beauty in getting older.","What gets better with age?"],
-["I am thankful for second chances.","When did you give or get a second chance? What came of it?"],
-["I follow what lights me up.","What topic could you talk about for an hour?"],
-["I can enjoy today without fixing it.","What are you happy to leave exactly as it is?"],
-["I am a good neighbor.","What makes a community feel like home to you?"],
-["I trust my hands and my heart.","What do you know how to do without thinking?"],
-["I am clear about what I want.","What do you want? Write the question ten times, with ten different answers."],
-["I give thanks for the people who feed my soul.","Who do you always feel better after seeing?"],
-["I am open to receiving.","How do you react when someone does something nice for you?"],
-["I lead by example.","What would you like people to learn from watching you?"],
-["I love my own laugh.","What silly thing made you laugh recently?"],
-["I can find something to like in any season.","What do you like best about the weather today?"],
-["I am a gatherer of good moments.","Start a list of the ten best moments of this year so far."],
-["I trust myself with my own dreams.","What dream have you kept quiet about? Tell your journal."],
-["I am kinder to myself each day.","What is one kind thing you can say to the mirror today?"],
-["I choose depth over hurry.","What would you like to spend more time on, slowly and properly?"],
-["I am comfortable being different.","How are you different from most people you know? What does that give you?"],
-["I am allowed to rewrite the rules.","Which rule do you follow that nobody actually made?"],
-["I am tuned in to the present.","What is the best thing about right now?"],
-["I treat my body as a friend.","What does your body need today: movement, stretching, sleep or fresh air?"],
-["I bring my whole self with me.","Where do you hold back? What would it be like not to?"],
-["I am a person of many chapters.","Which chapter of your life would make the best film? Who would star in it?"],
-["I speak with honesty and care.","What honest thing would you like to say, and how could you say it kindly?"],
-["I have room to grow and room to rest.","Where are you growing? Where do you need a pause?"],
-["I am inspired.","Who inspires you? Which of their qualities do you already have?"],
-["I let go of yesterday.","What from yesterday can you leave there?"],
-["I am allowed to need people.","Who do you miss? What would you tell them about your week?"],
-["I can make any place feel like home.","What three things make a place feel like yours?"],
-["I am capable of deep focus.","What absorbs you completely? What does that feel like?"],
-["I am a careful keeper of my energy.","What would a day built around your energy look like?"],
-["I deserve honesty and respect.","What does respect look like to you in everyday life?"],
-["I trust the quiet voice inside me.","If your inner voice wrote you a short letter today, what would it say?"],
-["I look back with tenderness.","Write to yourself at age ten. What would you want that child to know?"],
-["I look forward with trust.","Write to yourself ten years from now. What do you hope to hear back?"],
-["I am a maker of traditions.","What new tradition would you like to start?"],
-["I am playful with my plans.","Plan a day where every choice is made just for fun."],
-["I celebrate other people's gifts.","Which friend's talent do you admire? Have you told them?"],
-["I am allowed to be quiet.","What do people miss about you when you're quiet?"],
-["I choose the good that is in reach.","What good thing could you do in the next hour?"],
-["I keep growing toward the light.","What makes you feel alive and awake?"],
-["I am thankful for a mind that wonders.","What did you wonder about today?"],
-["I am strong enough to be gentle.","Who is the gentlest person you know? What have you learned from them?"],
-["I am allowed to keep some things to myself.","What little private joy belongs only to you?"],
-["I am in charge of my attention.","What deserves more of your attention? What deserves less?"],
-["I can find my way.","Write about a time you got lost, on a map or in life, and found your way."],
-["I am blessed with memories that glow.","Describe a holiday memory that still feels warm."],
-["I take pride in my home.","What do you love most about the place you live?"],
-["I have a voice worth writing down.","Write about your day exactly the way you'd tell it out loud."],
-["I am at my best when I am myself.","When do you catch yourself pretending? What would the real you do?"],
-["I am light on my feet.","What song makes you want to dance? When did you last dance to it?"],
-["I welcome new friends.","How did you meet one of your closest friends?"],
-["I let nature teach me.","What could a tree, a river or a bird teach you this week?"],
-["I am worthy of my own forgiveness.","What would it mean to fully let yourself off the hook for something small?"],
-["I choose to be curious instead of critical.","What recently annoyed you? Get curious: what could be behind it?"],
-["I am generous with my praise.","Who deserves a compliment from you? Write it here first."],
-["I am a good steward of my days.","How would you spend today if it were a gift from someone who loves you?"],
-["I am allowed to laugh at myself.","What embarrassing moment is funny to you now?"],
-["I am brave in conversation.","What question would you love to ask someone you care about?"],
-["I am settled in my own skin.","What are you wearing when you feel most comfortable and most you?"],
-["I have come through change before.","What big change did you handle better than expected?"],
-["I look for the helpers.","Who quietly makes your week easier? How could you thank them?"],
-["I nurture my creativity.","What would you make with a free afternoon and all the supplies you wanted?"],
-["I am clear, calm and capable.","Which of those three words fits you best today? Which would you like more of?"],
-["I taste my life fully.","Describe the best thing you ate recently in delicious detail."],
-["I believe in my own goodness.","What good thing have you done that nobody knows about?"],
-["I am learning to trust the process.","What is still unfolding in your life? What do you hope it becomes?"],
-["I give myself room to breathe.","Where could you add ten empty minutes to your day?"],
-["I am a loving part of my family.","What do you bring to your family, whether given or chosen?"],
-["I am allowed to say this is hard.","What is hard at the moment? What would make it one bit easier?"],
-["I am patient with the seasons of life.","If your life were a season right now, which would it be? Why?"],
-["I bring good energy with me.","What mood would you like to bring into your next conversation?"],
-["I love a good question.","Write three questions you'd like to be asked. Answer one."],
-["I am grateful for the road behind me.","Which decision from your past are you most thankful for?"],
-["I am ready for good news.","What good news would you love to get this week?"],
-["I choose gentleness today.","How could you be ten percent gentler with yourself today?"],
-["I am a treasure to those who know me.","What do you think your closest friend would say is your best quality?"],
-["I am allowed to take breaks.","What does a truly good break look like for you?"],
-["I am skilled at making do.","What is your cleverest homemade fix or shortcut?"],
-["I honor my own history.","Which object from your past would you never give away?"],
-["I trust that small steps add up.","What small habit has made a real difference in your life?"],
-["I keep my sense of wonder.","What fact about the world still amazes you?"],
-["I am present with the people I love.","When did you last have someone's full attention? When did you last give yours?"],
-["I let joy be simple.","What cost nothing and made you happy?"],
-["I can be proud and humble at once.","What success of yours was a team effort? Who was on the team?"],
-["I am a safe harbor.","Who comes to you when things go wrong? What do you give them?"],
-["I choose my own definition of success.","What does a successful life mean to you, in your own words?"],
-["I am free to wander.","If you could wander any city or trail tomorrow, where would you go?"],
-["I am awake to my blessings.","Count ten blessings without lifting your pen."],
-["I speak up for myself.","When did you stand up for yourself? How did it feel afterward?"],
-["I am tender with my hopes.","What hope are you protecting right now?"],
-["I find meaning in what I do.","Which part of your day feels most meaningful?"],
-["I am allowed to enjoy the moment.","What pulls you out of good moments? How could you stay in them longer?"],
-["I am made of many good things.","List ten words that describe you at your best."],
-["I am willing to try again.","What didn't work the first time but is worth another go?"],
-["I am a story still being written.","What would you like the next page to say?"],
-["I trust myself around change.","What change would you welcome right now?"],
-["I feel at home in nature.","Describe a walk you'd love to take right now, step by step."],
-["I am a warm memory in someone's life.","Whose childhood or youth did you make brighter?"],
-["I make peace with my pace.","What are you doing at just the right speed?"],
-["I choose what stays and what goes.","What are you keeping in your life on purpose?"],
-["I am moved by music, art and words.","What piece of art has touched you? What did it stir up?"],
-["I am allowed to ask why.","What have you always done a certain way? Why?"],
-["I am grateful for good conversation.","What was the best conversation you had this month?"],
-["I am strong in the places I have mended.","What part of you is stronger because of what you've been through?"],
-["I end things with kindness.","How do you like to say goodbye?"],
-["I am a believer in better days.","What does a better day look like? Which piece of it can you have today?"],
-["I am full of life.","When did you last feel full of energy? What were you doing?"],
-["I trust the love I have given.","How has your love changed someone's life?"],
-["I am allowed to treat myself.","What small treat would make this week feel special?"],
-["I appreciate my own hard work.","What did you work hard at this week? Thank yourself in writing."],
-["I am at peace with my choices.","Which choice would you make again without a second thought?"],
-["I am a collector of kind words.","Write down the kindest words you've heard this month."],
-["I choose hope on purpose.","What is one hopeful thing happening in the world or near you?"],
-["I can hold my own hand.","What comforting words do you most like to hear? Say them to yourself here."],
-["I am comfortable with not knowing.","What mystery are you happy to leave unsolved?"],
-["I am building days I enjoy.","What would you add to an ordinary Tuesday to make it better?"],
-["I am allowed to be silly.","Write the silliest thing you can think of, then a sillier one."],
-["I am proud of my heart.","When did your heart lead you well?"],
-["I let my home hug me.","What sound, light or smell makes you feel you're home?"],
-["I am steady, and I am loved.","What makes you feel steady? Who makes you feel loved?"],
-["I notice what is going right.","List everything that's going right, however small."],
-["I give myself permission to pause.","If you paused right now, what would you want to think about?"],
-["I am thankful for my own company.","What would a perfect solo day trip look like?"],
-["I carry wisdom worth sharing.","What three pieces of advice would you put in a time capsule?"],
-["I am friends with the unknown.","What unexpected thing turned out to be a gift?"],
-["I love how much there is to love.","List twenty things you love, as fast as you can."],
-["I close this chapter with gratitude.","What are you thankful for from the past month?"],
-["I am ready for a brand new day.","What would you like tomorrow to feel like? What can you do tonight to help?"]
+["I am allowed to take up space.","Where in your life would you like to speak up or be seen a little more?","What do you worry might happen if you did? What might happen that's good?"],
+["I notice small good things.","List five small things from the last day that made you smile. Pick one and describe it.","Which of these would you have missed if you hadn't stopped to look for it?"],
+["I am stronger than I realize.","Write about a hard moment you got through. What helped you keep going?","What did that time show you about yourself that you still rely on?"],
+["Rest is something I deserve.","What does real rest look like for you? How could you make room for some this week?","What did you learn about rest growing up? Do you still agree with it?"],
+["I am proud of how far I've come.","What would you from ten years ago be amazed to see in your life today?","What did it cost you to get here, and what made it worth it?"],
+["I can begin again at any moment.","What would you like a fresh start with? What is the smallest first step?","What would you need to leave behind to really begin again?"],
+["My kindness makes a difference.","Remember a time you helped someone. How did it feel, for them and for you?","What moved you to help in that moment?"],
+["I trust my own judgment.","Write about a decision you made that turned out to be right for you.","What did you know deep down before you could explain it?"],
+["I am enough, exactly as I am.","Name three things you like about yourself that have nothing to do with getting things done.","Which of the three is hardest to believe, and why?"],
+["I make room for joy.","What activity makes you lose track of time? When could you do it next?","What does that activity give you that the rest of life doesn't?"],
+["I can let go of what I can't control.","What are you carrying that isn't yours to fix? Write it down, then write what you'd rather hold.","What are you afraid would happen if you put it down?"],
+["I am still learning and growing.","What is something you've learned recently, about the world or about yourself?","How has it changed the way you see something or someone?"],
+["My voice matters.","What is something you believe strongly? Write it as if everyone were listening.","Where did that belief come from? Has it ever been tested?"],
+["I speak to myself with kindness.","What would you tell a good friend who had your week? Now write it to yourself.","Why is it easier to be kind to a friend than to yourself?"],
+["I welcome calm into my day.","Describe the most peaceful place you've ever been, using all five senses.","What did you feel there that you'd like more of now?"],
+["I am worthy of love and care.","Who makes you feel cared for? What do they do that means the most?","How easy is it for you to let that care in?"],
+["Progress matters more than perfection.","What is something you've been putting off until it's perfect? What would good enough look like?","Whose voice do you hear when you think it isn't good enough?"],
+["I bring something no one else can.","What do people often come to you for? What does that say about you?","Is that something you see in yourself, or only something others see?"],
+["I am grateful for my body.","Write a thank-you note to your body for something it lets you do.","How has your relationship with your body changed over the years?"],
+["I choose what I give my energy to.","What gives you energy, and what drains it? What is one thing you could trade?","Why do you keep giving energy to the thing that drains you?"],
+["I am allowed to change my mind.","What did you once feel sure about that you see differently now?","What happened that opened your mind?"],
+["Good things are ahead of me.","What are you looking forward to? Describe how you hope it goes.","What does this hope say about what matters to you?"],
+["I can do hard things.","What feels hard right now? List what you already have that can help.","What is the hardest part to admit about it?"],
+["My home holds good memories.","Pick one object in your home and write the story behind it.","Who does this object make you think of, and what would you tell them?"],
+["I am a good friend.","Write about a friendship that shaped you. What have you given each other?","What did that friendship teach you about what you need from people?"],
+["I set boundaries with love.","Where could you say no a little more often? Write the exact words you might use.","What feeling comes up when you imagine saying those words?"],
+["I am creative.","What do you enjoy making, whether it's food, a garden, a plan or a story? What would you try next?","What gets in the way of making things more often?"],
+["I forgive myself for not being perfect.","What mistake are you ready to stop carrying? What did it teach you?","Who else might need to hear that you've made peace with it?"],
+["I am present in this moment.","Look around you right now. Write down everything you see, hear and feel.","What were you carrying into this moment before you stopped to look?"],
+["Laughter lives in my life.","What is the hardest you've ever laughed? Tell the whole story.","Who was there, and what do they mean to you?"],
+["I celebrate my small wins.","What went well this week, even a tiny bit? Why did it go well?","What did you do that helped it go well?"],
+["I honor what I need.","What do you need more of right now? Who or what could help you get it?","How long have you needed this? What has kept you from asking?"],
+["I am brave.","Write about a time you were nervous and did it anyway.","What mattered more to you than the fear?"],
+["My past has made me wise.","What advice would you give yourself at twenty?","What would that younger you say back?"],
+["I find beauty in ordinary days.","Describe an ordinary part of your routine as though it were a scene in a film.","What would you miss most if this routine were gone?"],
+["I am open to new things.","What is something you've always been curious to try? What's stopping you?","If nobody could see you try, would you feel differently about it?"],
+["I am surrounded by things to be thankful for.","Choose one person, one place and one thing you're thankful for, and say why.","How would your life be different without that person?"],
+["I move at my own pace.","Where do you feel rushed? What would it look like to slow down there?","Who set the pace you're trying to keep?"],
+["I let myself dream.","If you had a free month and no worries, how would you spend it?","What piece of that month could fit into your real life?"],
+["I am a calming presence.","When have you helped someone feel safe or steady? How did you do it?","Who does that for you when you need it?"],
+["My feelings are worth listening to.","How are you really feeling today? Write without stopping for five minutes.","What is underneath the first feeling you named?"],
+["I carry the love of the people around me.","Write about a kind thing someone once said that you've never forgotten.","Why do you think those words have stayed with you so long?"],
+["I can ask for help.","What could someone take off your plate this week? How would you ask?","What makes asking hard, and what might it give the other person?"],
+["I am more than my to-do list.","Describe yourself without mentioning any jobs, chores or roles.","Which part of that description do you most want people to know?"],
+["Today holds something good.","What is one good thing you can make happen before the day ends?","Why did you choose that one? What does it tell you about today?"],
+["I trust the timing of my life.","Write about something that worked out better because it took a while.","What did you gain while you were waiting?"],
+["I nourish myself.","What meal feels like comfort to you? Write about where that feeling comes from.","Who first made that meal for you, and what did it say without words?"],
+["I am resilient.","What is a setback that led you somewhere better?","If you could take the setback away, would you?"],
+["Music lifts me.","What song takes you straight back to a moment? Describe that moment.","Who were you back then, and what do you miss about that person?"],
+["I live by what matters to me.","Name your three most important values. Where did each one show up lately?","Where is your life out of step with one of those values?"],
+["I am worth the time I spend on myself.","Plan a perfect afternoon just for you, hour by hour.","What stops you from actually having that afternoon?"],
+["I see the good in others.","Think of someone you saw recently. What do you admire about them?","Do you see any of that same quality in yourself?"],
+["Nature steadies me.","What is your favorite season? Write about a memory that belongs to it.","What was going on in your life at the time of that memory?"],
+["I am free to be playful.","What did you love doing as a child? How could you bring a bit of it back?","When did you stop, and what took its place?"],
+["I handle one thing at a time.","What is on your mind? List it all, then circle the one thing that matters today.","What on that list isn't really yours to carry?"],
+["My story is worth telling.","Write about a day you would happily live again.","What made that day matter more than others like it?"],
+["I am becoming who I want to be.","Describe yourself a year from now. What is different, and what is the same?","What is one choice today that belongs to that future you?"],
+["I give without losing myself.","How do you take care of others? How can you take care of yourself the same way?","What do you hope people notice when you're running low?"],
+["I have traditions worth keeping.","Which tradition means the most to you? What makes it special?","Who would you like to carry it on after you?"],
+["I end the day with a gentle heart.","What can you set down tonight? What do you want to carry into tomorrow?","What makes it hard to set that down?"],
+["I greet this day with an open mind.","What would make today feel worthwhile? Keep it simple.","What might get in the way, and how will you meet it?"],
+["I am at home in myself.","When do you feel most like yourself? Who are you with, and what are you doing?","When do you feel least like yourself? What's different then?"],
+["I can be both soft and strong.","Write about a time being gentle took real strength.","What would have been easier than being gentle, and why didn't you do it?"],
+["I trust myself to figure it out.","What problem did you once solve in your own clever way?","What does the way you solved it say about how your mind works?"],
+["I have so much to offer.","What skill of yours do you take for granted? Who has benefited from it?","How did you come to be good at it?"],
+["I choose peace over worry.","Write down one worry. What is the most likely way it turns out?","If the worst did happen, what would you lean on?"],
+["I am allowed to say what I need.","What have you been hoping someone would notice? How could you tell them?","What does it feel like when nobody notices?"],
+["Every day teaches me something.","What did yesterday teach you?","How might you live today a little differently because of it?"],
+["I am patient with myself.","What is taking longer than you'd like? What progress can you already see?","What is this wait teaching you?"],
+["I deserve good things.","What is something nice you've been putting off giving yourself?","What do you tell yourself that keeps you waiting?"],
+["My curiosity keeps me young.","What question would you love to know the answer to? Why that one?","What would change for you if you found the answer?"],
+["I bring warmth into a room.","How do you make people feel welcome? Who taught you that?","When have you needed someone to do the same for you?"],
+["I am grateful for this morning.","Describe your ideal morning from the moment you wake up.","What does that morning say about the life you want?"],
+["I let go of comparison.","What do you have that you once wished for?","What would the you who wished for it say to you now?"],
+["I am a work of art in progress.","If your life were a painting, what colors would be in it right now?","What colors would you have used ten years ago? What changed?"],
+["I listen to my heart.","What has your heart been trying to tell you lately?","What might happen if you listened?"],
+["I am allowed to be happy.","What does happiness feel like in your body? When did you last feel it?","Is there any part of you that holds happiness back? Why?"],
+["I meet challenges with a clear head.","What helps you calm down when things get stressful? Make a list to keep.","What usually sets that stress off in the first place?"],
+["I am thoughtful.","What is the most thoughtful gift you've ever given? How did you think of it?","What did you want that person to know when you gave it?"],
+["My hands have done good work.","What have your hands made, mended or cared for that you're proud of?","Whose hands taught yours?"],
+["I welcome a little adventure.","Write about a trip that surprised you.","What did you find out about yourself along the way?"],
+["I have earned my confidence.","What do you do well now that once felt impossible?","What kept you going while it still felt impossible?"],
+["I am gentle with my heart.","What helps you feel better on a heavy day?","What is your heart heavy about most often?"],
+["I choose to see possibility.","Finish this sentence ten ways: wouldn't it be nice if...","Which one made you feel something as you wrote it?"],
+["I am dependable.","Who counts on you? What do you like about being someone people can trust?","Who can you count on in the same way?"],
+["I can enjoy my own company.","What is your favorite thing to do alone?","What do you learn about yourself when nobody else is around?"],
+["I give myself credit.","Write yourself a short award speech for something you did this month.","Why don't you say these things to yourself more often?"],
+["The simple life can be a rich one.","Which simple pleasures would you never want to give up?","What have you chased that mattered less than these?"],
+["I am full of good ideas.","What idea keeps coming back to you? What would it take to try it?","What are you afraid of finding out if you try?"],
+["I belong.","Where have you felt a true sense of belonging? What made it feel that way?","Is there somewhere you're still hoping to belong?"],
+["I can hold hope and patience together.","What are you waiting for? How can you enjoy the waiting?","What will you feel if it doesn't come the way you hope?"],
+["I appreciate how I've been shaped.","Which place you've lived has shaped you most? How?","What part of that place do you still carry with you?"],
+["I am a safe place for my own thoughts.","Write about something you've been thinking but haven't said out loud.","What has kept you from saying it?"],
+["I put care into what I do.","What do you do with extra care, even when nobody notices?","Why does it matter to you, even if nobody sees?"],
+["I am allowed to outgrow things.","What habit or belief no longer fits you? What would you like in its place?","What did it once protect you from or give you?"],
+["I make the world a bit brighter.","How did you brighten someone's day recently, or how could you tomorrow?","Who has brightened your days without knowing it?"],
+["I breathe, and I begin.","Take three slow breaths. What is the first thing that comes to mind?","Why do you think that thought was waiting for you?"],
+["I am generous.","What is something you love to share with others?","Is there anything you find hard to share? Why?"],
+["I keep promises to myself.","What is one small promise you can make to yourself this week and keep?","What promise to yourself have you broken, and what did it need?"],
+["I am wiser than I was yesterday.","What is the best advice you've ever received? Have you followed it?","What did you have to live through before you understood it?"],
+["I have a great sense of humor.","What always makes you laugh, no matter how many times you've seen or heard it?","Who do you love to laugh with, and what is it about the two of you?"],
+["I choose words that build me up.","What word do you want to guide you this month? Why that one?","What word has been guiding you until now, without your choosing it?"],
+["I find comfort in small rituals.","Describe a small ritual that makes your day better.","What does this ritual hold together for you?"],
+["I am capable of wonderful things.","What would you try if you knew it would go well?","What does it tell you that this was the thing you thought of?"],
+["I respect my limits.","What are the early signs that you're doing too much? What helps?","What makes you push past those signs?"],
+["I treasure my memories.","Write about a photograph you love. What was happening just outside the frame?","What would you say to the people in it, if you could step inside?"],
+["I am interesting.","What are five things about you that would surprise a new friend?","Why don't people know these things about you?"],
+["I am led by love.","What does love look like in everyday actions?","How was love shown to you when you were small?"],
+["I am allowed to do less.","What could you skip this week that nobody would miss?","What would you do with the space it leaves?"],
+["I look for the lesson, not the blame.","Think of something that didn't go to plan. What would you do the same again?","What were you really hoping for when you started?"],
+["My taste is my own.","Describe your style, at home or in what you wear. Where does it come from?","How has it changed, and what has never changed?"],
+["I am excited to see what's next.","List ten things you'd still love to see, do or learn.","Which one would you be saddest to miss?"],
+["I savor good food and good company.","Who would be at your dream dinner table, and what would you serve?","What would you want to say to the person sitting closest to you?"],
+["I can find quiet anywhere.","Where do you go, in real life or in your mind, when you need quiet?","What is the noise you most often need to get away from?"],
+["I am a careful listener.","What is something important someone told you recently? What did you hear beneath the words?","What did you wish you had said back?"],
+["I stand by my values.","When did you do the right thing even though it was hard?","What did it cost you, and would you do it again?"],
+["I am thankful for my teachers.","Who taught you something you still use today? Write them a few lines.","What did that teacher see in you?"],
+["I trust that my effort counts.","What have you been working at quietly? Who might notice in time?","Would the work still matter to you if nobody ever noticed?"],
+["I let beauty in.","What is the most beautiful thing you've seen this week?","What did it make you feel, or remember?"],
+["I am allowed to be a beginner.","When were you last new at something? What was fun about it?","When did being good at things start to matter so much?"],
+["I am steady in changing times.","What has stayed the same about you through every change?","What part of you has changed, and are you glad?"],
+["I choose people who lift me up.","Who leaves you feeling lighter after you talk? What do they do?","Who might feel lighter after talking to you?"],
+["I welcome compliments.","What is a compliment you've never forgotten? Do you believe it?","What makes a kind word hard to take in?"],
+["I am the author of my days.","If this season of your life were a chapter, what would its title be?","What is this chapter really about?"],
+["I carry sunshine with me.","Write about the best summer you remember.","What did you have that summer that you'd like to feel again?"],
+["I am courageous in small ways.","What small brave thing could you do this week?","What would it prove to you?"],
+["I am allowed to feel proud.","Which achievement of yours deserves more celebration than it got?","Who did you want to notice, and did they?"],
+["I can turn a day around.","What are three things that reliably lift your mood?","What tends to pull you down, and how early do you notice?"],
+["I am connected to those who came before me.","What have you learned or inherited from an older person in your life?","What would you still like to ask them?"],
+["I notice how far kindness travels.","Write about a stranger's kindness that stayed with you.","Have you ever passed that kindness on?"],
+["I am good at making things cozy.","Describe the coziest evening you can imagine.","When did you last feel that safe and warm?"],
+["I give my dreams my attention.","What is a dream you set aside? Does any part of it still call to you?","What made you put it down? Is that reason still true?"],
+["I trust my first steps.","What is one thing you could start in the next ten minutes?","What have you been waiting for?"],
+["I am free of other people's expectations.","What do you do because you should? What would you do because you want to?","Whose approval are you still hoping for?"],
+["I keep my heart open.","What is something you've come to love that you didn't expect to?","What changed: the thing itself, or you?"],
+["I am rich in experience.","What are three moments that made you who you are?","Which of them hurt, and what did it leave you with?"],
+["I make time for what I love.","Look at your last week. Where did the good time go?","What did you give your time to that didn't deserve it?"],
+["I am allowed to be still.","Sit quietly for two minutes. Then write about what you noticed.","What do you usually keep busy to avoid?"],
+["I have a gift for caring.","How do you show people you love them? How do you like to be shown?","Has anyone ever misunderstood the way you show love?"],
+["I see myself clearly and kindly.","How would someone who loves you describe you?","Which part of their description would you argue with? Why?"],
+["I am more adaptable than I think.","What change turned out better than you feared?","What did the fear get wrong?"],
+["Books and stories enrich me.","Which book, film or story has stayed with you? What did it give you?","Which character or moment felt like it was about you?"],
+["I leave room for surprise.","What is the best surprise you've ever had?","How do you feel about surprises you didn't ask for?"],
+["I am at peace with unfinished things.","What can stay unfinished for now, and why is that all right?","What does finishing mean to you, and why does it matter?"],
+["I nurture what I want to grow.","What in your life needs a little watering right now?","What happens if it goes on without that care?"],
+["I am a source of comfort.","What do you say or do when someone you love is sad? Do you do it for yourself too?","Who comforted you when you were young, and how?"],
+["I choose to begin with thanks.","Write about something you use every day and would miss if it were gone.","What was life like before you had it?"],
+["I am true to myself.","When did you last choose what was right for you over what was easy?","What did you have to give up to choose it?"],
+["I am allowed to ask for more.","What would you like more of in your days? What would you like less of?","What have you been accepting that you'd rather not?"],
+["I have something to teach.","What is one lesson from your life you'd want to pass on?","How did you learn it yourself?"],
+["I am lighter when I let go.","What could you clear out this week, from a drawer, a schedule or your mind?","What memory or hope is attached to the hardest thing to let go?"],
+["I look after my peace.","What disturbs your peace most often? What is one way to protect it?","What does peace make possible for you?"],
+["I am moved by little wonders.","What did you find magical as a child? What feels magical now?","What dimmed that magic, and what brings it back?"],
+["I can be proud and still be growing.","What are you good at that you'd like to be even better at?","What would being better at it bring you?"],
+["I am a friend to myself.","How could you be a better friend to yourself this week?","What kind of friend have you been to yourself lately, honestly?"],
+["I live with intention.","How do you want to feel at the end of this week? What would help you get there?","How did you want to feel last week, and what happened instead?"],
+["I am remembered with love.","What do you hope people say when they tell stories about you?","Which of those stories are you living right now?"],
+["I welcome the season I'm in.","What is good about this exact time in your life?","What will you miss about this time when it has passed?"],
+["I hold on to hope.","What gives you hope? Write down everything that comes to mind.","When was hope hardest to find, and where did you find it?"],
+["I love the life I am building.","What part of your life would you choose all over again?","What did it take to choose it the first time?"],
+["I wake up with something to give.","What can you offer the world today, even something tiny?","What do you need to receive so that you can keep giving?"],
+["I am the calm in my own storm.","What does calm sound like, look like and smell like to you?","What is the storm about, when it comes?"],
+["I am allowed to change.","How are you different from who you were five years ago? Which change do you like best?","Which change are you still getting used to?"],
+["I trust my intuition.","When did a gut feeling turn out to be right?","How does your body tell you when something isn't right?"],
+["I am good company.","If you met yourself at a party, what would you enjoy about the conversation?","What would you want to ask yourself at that party?"],
+["I have survived every hard day so far.","What got you through your last hard day?","What would you tell someone who is having that day now?"],
+["I choose progress today.","What would moving one inch forward look like today?","What has been keeping you still?"],
+["I am thankful for clean water and warm light.","Which everyday comforts would your great-grandparents marvel at?","What did the people before you go without so you could have this?"],
+["I can say no and still be kind.","What did you last say yes to that you wish you hadn't? What would you say now?","What did you hope to get by saying yes?"],
+["I deserve a slow morning.","What would you do with an extra hour every morning?","What do your mornings say about what comes first in your life?"],
+["I let my light show.","What talent do you tend to hide? Why not show it?","Who first made you feel you should tone it down?"],
+["I am fair to myself.","What do you judge yourself for that you'd easily forgive in someone else?","What would forgiving yourself for it change?"],
+["I create my own luck.","Write about a lucky moment. What part did you play in it?","Where in your life are you ready for luck now?"],
+["I am grounded.","What keeps your feet on the ground when life gets busy?","What knocks you off balance most easily?"],
+["I enjoy the journey.","What part of a current project or goal do you actually enjoy?","If you never reached the goal, what would you still have gained?"],
+["My presence is a gift.","When has simply being there been enough for someone?","Who was simply there for you, and when?"],
+["I am allowed to dream big.","What is your boldest wish? Write it without any buts.","What was the first \"but\" that came to mind? Is it true?"],
+["I take care of future me.","What could you do today that you'd thank yourself for next week?","What did past you do that you're thankful for now?"],
+["I am a lifelong student.","If you could take any class, what would it be? What draws you to it?","What did you love learning before anyone graded you?"],
+["I look at myself with love.","What do you like about your face, your hands or your smile?","Who do you see when you look in the mirror?"],
+["I am patient with others.","Who tests your patience? What might their day be like?","What do they bring out in you, and why?"],
+["I find my own rhythm.","What time of day are you at your best? How do you use it?","When do you have to work against your own rhythm?"],
+["I am allowed to celebrate for no reason.","Invent a holiday. What is it for, and how do people celebrate?","What does your holiday say is missing from the ordinary ones?"],
+["I let good moments last.","Describe a recent good moment in slow motion.","What did you want to hold on to as it ended?"],
+["I am honest with myself.","What truth have you been stepping around? What would it feel like to face it?","What have you gained by stepping around it?"],
+["I am surrounded by possibility.","What door is open to you right now that wasn't a year ago?","What would you have to believe about yourself to walk through?"],
+["I have the right to rest.","What makes it hard for you to rest? What would make it easier?","What do you feel you have to prove before you can stop?"],
+["I appreciate my senses.","What are your favorite smell, sound, taste, texture and sight?","Which one brings back a person or a place?"],
+["I turn worry into action.","What is one worry you can do something about? What is the first step?","What is the fear hiding inside that worry?"],
+["I am a keeper of stories.","What family story deserves to be written down? Start it here.","What part of that story is usually left out?"],
+["I am more than enough for today.","What would enough look like today? Define it for yourself.","Who taught you what enough was supposed to look like?"],
+["I love with my whole heart.","Who or what do you love most fiercely?","What would you do, or have you done, for that love?"],
+["I can be uncertain and still move forward.","What are you unsure about? What do you know for certain?","What would you choose if you couldn't get it wrong?"],
+["I am worthy without earning it.","When do you feel valued just for being you?","When have you felt you had to earn it?"],
+["I choose thoughts that help me.","Which thought keeps looping lately? Write a kinder version of it.","Where did you first learn to think that way?"],
+["I bloom in my own time.","What are you a late bloomer at, and proud of it?","What did you need to live through before you were ready?"],
+["I respect my own time.","What takes more of your time than it deserves?","What does it take that time away from?"],
+["I can learn from anyone.","What has a child or a younger person taught you?","What had you forgotten that they still knew?"],
+["I am at ease with silence.","How do you feel in silence? What comes up when it's quiet?","What was silence like in the home you grew up in?"],
+["I am a good judge of what I need.","What did you need today that you gave yourself?","What did you need today that you went without?"],
+["I make beautiful things out of what I have.","When did you make something great out of very little?","What did having little teach you?"],
+["I am brave enough to be seen.","What part of yourself would you like people to know better?","What do you fear they'd think? What do you hope they'd think?"],
+["I return to what matters.","What have you drifted from that you'd like to come back to?","What pulled you away, a little at a time?"],
+["I am hopeful about people.","Write about someone who restored your faith in others.","What had shaken that faith in the first place?"],
+["I welcome today as it is.","What is today really like so far? Describe it without judging it.","What do you wish were different about today, and can that wish wait?"],
+["I have a strong foundation.","What are the four things your life rests on?","Which of the four has been tested most?"],
+["I am quick to notice beauty.","Look out of the nearest window. What is lovely out there?","How do you feel about the world outside that window?"],
+["I let myself be helped.","Who has shown up for you? How did it feel to let them?","What did you have to let go of to accept the help?"],
+["I give my best, and my best changes.","What does your best look like on a low day? On a great day?","Can you call the low-day version your best and mean it?"],
+["I have wonderful taste in friends.","Pick three friends and describe each in one sentence.","What would each of them write about you?"],
+["I am allowed to take the scenic route.","When did a detour turn into something good?","What were you in such a hurry to reach?"],
+["My mind is a garden.","What thoughts would you like to plant? Which would you like to weed out?","Who planted some of the weeds?"],
+["I am a problem solver.","What small annoyance at home could you fix this week?","What else have you been putting up with that you could change?"],
+["I hold my head high.","When have you walked into a room feeling great? What made the difference?","What would it take to feel that way more often?"],
+["I have time for what matters.","What would you do today if you did only three things?","What does your real day say you're putting first?"],
+["I am proud of my roots.","What do you love about where you come from?","What part of where you come from took time to accept?"],
+["I am free to start small.","What big thing could you do a tiny version of today?","What makes the big version feel so far away?"],
+["I am loved more than I know.","What quiet signs of love have you noticed lately?","Which of those signs do you wish were said out loud?"],
+["I bring order where I need it.","Which corner of your home feels best to you? Why?","What does that corner have that the rest of your life could use?"],
+["I choose courage over comfort.","When did stepping out of your comfort zone pay off?","What comfort are you holding on to now?"],
+["I am good at beginnings.","Write the first paragraph of a story about someone like you.","What does the character want more than anything?"],
+["I am good at endings, too.","What have you finished that felt satisfying? Describe the last moment.","What ending are you still waiting for?"],
+["I am allowed to have favorites.","List your favorite color, word, place, meal and day. Explain one.","Which favorite has a story you've never told?"],
+["I greet myself like an old friend.","What would you and your younger self talk about over tea?","What would they be relieved to hear?"],
+["I can be happy for others.","Whose good news made you happy recently? Why?","Is there good news you find harder to celebrate? Why?"],
+["I pay attention to my life.","What did you notice today that you usually miss?","What tends to have your attention instead?"],
+["I let myself be surprised by joy.","When did joy last sneak up on you?","What had you been feeling just before it came?"],
+["I respect the work I do.","What work of yours goes unseen? Describe it with pride.","Who would notice if you stopped doing it?"],
+["I carry myself with grace.","When did you handle something awkward or difficult well?","What did you feel inside while you stayed graceful outside?"],
+["I am allowed to feel what I feel.","Name three feelings from today. Where did each one come from?","Which feeling did you try to push away?"],
+["I trust in fresh starts.","What does a fresh start look like for you: a clean desk, a new notebook, a long walk?","What are you hoping to feel once you've started over?"],
+["I am a bright spot for someone.","Who smiles when they see you? What do you bring out in each other?","What would you want them to know, if you haven't told them?"],
+["I value my own opinion.","What popular thing do you simply not enjoy? What do you love instead?","Have you ever pretended to like it? What for?"],
+["I have weathered storms.","What did a difficult season teach you about yourself?","Who stood beside you, and who did you become?"],
+["I am building something good.","What are you slowly building: a home, a skill, a family, a life?","Who are you building it for?"],
+["I find strength in stillness.","Where in your home could you sit quietly for ten minutes? What would you think about?","What do you think stillness would ask of you?"],
+["I am allowed to be proud of ordinary things.","What everyday task do you do really well?","Who depends on it, and how did you get so good?"],
+["I embrace my quirks.","What odd little habit of yours is actually charming?","Who loves you for it?"],
+["I see beauty in getting older.","What gets better with age?","What have you stopped worrying about that once took up so much room?"],
+["I am thankful for second chances.","When did you give or get a second chance? What came of it?","Is there someone still waiting for one from you, or you from them?"],
+["I follow what lights me up.","What topic could you talk about for an hour?","What does it wake up in you?"],
+["I can enjoy today without fixing it.","What are you happy to leave exactly as it is?","Why is it hard to leave other things alone in the same way?"],
+["I am a good neighbor.","What makes a community feel like home to you?","When have you felt like an outsider, and what helped?"],
+["I trust my hands and my heart.","What do you know how to do without thinking?","How long did it take before it felt easy, and who saw you learn?"],
+["I am clear about what I want.","What do you want? Write the question ten times, with ten different answers.","Which answer surprised you? Stay with that one."],
+["I give thanks for the people who feed my soul.","Who do you always feel better after seeing?","What do they see in you?"],
+["I am open to receiving.","How do you react when someone does something nice for you?","Do you feel you owe something in return? Where does that come from?"],
+["I lead by example.","What would you like people to learn from watching you?","What have they learned from you that you wish they hadn't?"],
+["I love my own laugh.","What silly thing made you laugh recently?","When did you last let yourself laugh without holding back?"],
+["I can find something to like in any season.","What do you like best about the weather today?","How much does the weather outside match the weather inside you?"],
+["I am a gatherer of good moments.","Start a list of the ten best moments of this year so far.","What do these moments have in common?"],
+["I trust myself with my own dreams.","What dream have you kept quiet about? Tell your journal.","What would it feel like to tell one person?"],
+["I am kinder to myself each day.","What is one kind thing you can say to the mirror today?","What does the mirror usually hear from you?"],
+["I choose depth over hurry.","What would you like to spend more time on, slowly and properly?","What are you rushing past to get to?"],
+["I am comfortable being different.","How are you different from most people you know? What does that give you?","When did being different first feel like something to hide or be proud of?"],
+["I am allowed to rewrite the rules.","Which rule do you follow that nobody actually made?","What would you do tomorrow if you stopped following it?"],
+["I am tuned in to the present.","What is the best thing about right now?","What makes it hard to stay here, in this moment?"],
+["I treat my body as a friend.","What does your body need today: movement, stretching, sleep or fresh air?","What has your body been trying to tell you?"],
+["I bring my whole self with me.","Where do you hold back? What would it be like not to?","What happened that taught you to hold back?"],
+["I am a person of many chapters.","Which chapter of your life would make the best film? Who would star in it?","Which chapter would you leave out, and what would the film lose?"],
+["I speak with honesty and care.","What honest thing would you like to say, and how could you say it kindly?","What has it cost you to keep it unsaid?"],
+["I have room to grow and room to rest.","Where are you growing? Where do you need a pause?","What are you afraid of losing if you pause?"],
+["I am inspired.","Who inspires you? Which of their qualities do you already have?","What did that person have to overcome?"],
+["I let go of yesterday.","What from yesterday can you leave there?","What part of yesterday do you want to keep?"],
+["I am allowed to need people.","Who do you miss? What would you tell them about your week?","What has come between you, if anything?"],
+["I can make any place feel like home.","What three things make a place feel like yours?","When have you felt far from home, even in a familiar place?"],
+["I am capable of deep focus.","What absorbs you completely? What does that feel like?","How often do you protect the time for it?"],
+["I am a careful keeper of my energy.","What would a day built around your energy look like?","Who or what would have to change for you to live that day?"],
+["I deserve honesty and respect.","What does respect look like to you in everyday life?","Where in your life is it missing?"],
+["I trust the quiet voice inside me.","If your inner voice wrote you a short letter today, what would it say?","What would you write back?"],
+["I look back with tenderness.","Write to yourself at age ten. What would you want that child to know?","What did that child need that they didn't get?"],
+["I look forward with trust.","Write to yourself ten years from now. What do you hope to hear back?","What do you hope that future you has forgiven?"],
+["I am a maker of traditions.","What new tradition would you like to start?","What do you want people to feel when they take part?"],
+["I am playful with my plans.","Plan a day where every choice is made just for fun.","What does fun mean to you now, compared with when you were young?"],
+["I celebrate other people's gifts.","Which friend's talent do you admire? Have you told them?","Has admiring them ever been mixed with a little envy?"],
+["I am allowed to be quiet.","What do people miss about you when you're quiet?","What are you thinking about in those quiet times?"],
+["I choose the good that is in reach.","What good thing could you do in the next hour?","What usually talks you out of it?"],
+["I keep growing toward the light.","What makes you feel alive and awake?","When did you last feel numb or half asleep, and what changed?"],
+["I am thankful for a mind that wonders.","What did you wonder about today?","What did you wonder about as a child that you still don't know?"],
+["I am strong enough to be gentle.","Who is the gentlest person you know? What have you learned from them?","When has someone's gentleness changed your day or your life?"],
+["I am allowed to keep some things to myself.","What little private joy belongs only to you?","What makes it feel more precious when it's only yours?"],
+["I am in charge of my attention.","What deserves more of your attention? What deserves less?","What do you miss while your attention is elsewhere?"],
+["I can find my way.","Write about a time you got lost, on a map or in life, and found your way.","What did you find that you weren't looking for?"],
+["I am blessed with memories that glow.","Describe a holiday memory that still feels warm.","Who would you give anything to have back in that room for an hour?"],
+["I take pride in my home.","What do you love most about the place you live?","What has happened within those walls that made it home?"],
+["I have a voice worth writing down.","Write about your day exactly the way you'd tell it out loud.","What did you leave out? Would you like to add it?"],
+["I am at my best when I am myself.","When do you catch yourself pretending? What would the real you do?","What are you protecting when you pretend?"],
+["I am light on my feet.","What song makes you want to dance? When did you last dance to it?","What does your body remember when you move?"],
+["I welcome new friends.","How did you meet one of your closest friends?","What might you have missed if you'd never met?"],
+["I let nature teach me.","What could a tree, a river or a bird teach you this week?","What in nature do you feel most like today?"],
+["I am worthy of my own forgiveness.","What would it mean to fully let yourself off the hook for something small?","What would you do with the energy you spend on blaming yourself?"],
+["I choose to be curious instead of critical.","What recently annoyed you? Get curious: what could be behind it?","What did it touch in you that was already sore?"],
+["I am generous with my praise.","Who deserves a compliment from you? Write it here first.","What holds you back from saying it to them?"],
+["I am a good steward of my days.","How would you spend today if it were a gift from someone who loves you?","Who came to mind as the giver, and what would they want for you?"],
+["I am allowed to laugh at myself.","What embarrassing moment is funny to you now?","When did it stop hurting and start being funny?"],
+["I am brave in conversation.","What question would you love to ask someone you care about?","What answer are you hoping for, and which one do you fear?"],
+["I am settled in my own skin.","What are you wearing when you feel most comfortable and most you?","How would you live if you felt that way all the time?"],
+["I have come through change before.","What big change did you handle better than expected?","What did you have to say goodbye to?"],
+["I look for the helpers.","Who quietly makes your week easier? How could you thank them?","How do you quietly make things easier for others?"],
+["I nurture my creativity.","What would you make with a free afternoon and all the supplies you wanted?","What feeling would you want to put into it?"],
+["I am clear, calm and capable.","Which of those three words fits you best today? Which would you like more of?","When do you find it hardest to believe any of the three?"],
+["I taste my life fully.","Describe the best thing you ate recently in delicious detail.","Where were you, who were you with, and why did it taste so good?"],
+["I believe in my own goodness.","What good thing have you done that nobody knows about?","Why did you keep it to yourself?"],
+["I am learning to trust the process.","What is still unfolding in your life? What do you hope it becomes?","How do you feel about not knowing the ending yet?"],
+["I give myself room to breathe.","Where could you add ten empty minutes to your day?","What do you fill the empty spaces with now, and why?"],
+["I am a loving part of my family.","What do you bring to your family, whether given or chosen?","What role did you have in the family you grew up in? Do you still play it?"],
+["I am allowed to say this is hard.","What is hard at the moment? What would make it one bit easier?","Who knows how hard it is? Who would you like to know?"],
+["I am patient with the seasons of life.","If your life were a season right now, which would it be? Why?","What season came before, and what did it leave behind?"],
+["I bring good energy with me.","What mood would you like to bring into your next conversation?","Whose mood do you tend to pick up, and how does it change you?"],
+["I love a good question.","Write three questions you'd like to be asked. Answer one.","Which question did you skip, and why?"],
+["I am grateful for the road behind me.","Which decision from your past are you most thankful for?","Where might you be if you had chosen the other way?"],
+["I am ready for good news.","What good news would you love to get this week?","How would your life change the day after you heard it?"],
+["I choose gentleness today.","How could you be ten percent gentler with yourself today?","What part of you needs that gentleness most?"],
+["I am a treasure to those who know me.","What do you think your closest friend would say is your best quality?","What do they know about you that others don't get to see?"],
+["I am allowed to take breaks.","What does a truly good break look like for you?","What are you usually taking a break from: the work, or a feeling?"],
+["I am skilled at making do.","What is your cleverest homemade fix or shortcut?","What did you go without that made you so clever?"],
+["I honor my own history.","Which object from your past would you never give away?","What part of you would go with it if you did?"],
+["I trust that small steps add up.","What small habit has made a real difference in your life?","What did it help you believe about yourself?"],
+["I keep my sense of wonder.","What fact about the world still amazes you?","How does it feel to be part of a world like that?"],
+["I am present with the people I love.","When did you last have someone's full attention? When did you last give yours?","Who is longing for more of your attention?"],
+["I let joy be simple.","What cost nothing and made you happy?","Why do we forget that this is enough?"],
+["I can be proud and humble at once.","What success of yours was a team effort? Who was on the team?","What did you give the team that nobody else could?"],
+["I am a safe harbor.","Who comes to you when things go wrong? What do you give them?","Where do you go when it's your own storm?"],
+["I choose my own definition of success.","What does a successful life mean to you, in your own words?","Whose definition were you using before?"],
+["I am free to wander.","If you could wander any city or trail tomorrow, where would you go?","Are you wandering toward something or away from something?"],
+["I am awake to my blessings.","Count ten blessings without lifting your pen.","Which one did you once pray, wish or work for?"],
+["I speak up for myself.","When did you stand up for yourself? How did it feel afterward?","What do you wish you had said that you didn't?"],
+["I am tender with my hopes.","What hope are you protecting right now?","What are you protecting it from?"],
+["I find meaning in what I do.","Which part of your day feels most meaningful?","When did you last lose that sense of meaning, and what brought it back?"],
+["I am allowed to enjoy the moment.","What pulls you out of good moments? How could you stay in them longer?","What are you afraid will happen if you enjoy it fully?"],
+["I am made of many good things.","List ten words that describe you at your best.","Which of these words would have surprised you years ago?"],
+["I am willing to try again.","What didn't work the first time but is worth another go?","What do you know now that you didn't the first time?"],
+["I am a story still being written.","What would you like the next page to say?","What has to happen on this page before you can turn it?"],
+["I trust myself around change.","What change would you welcome right now?","What part of your life do you hope never changes?"],
+["I feel at home in nature.","Describe a walk you'd love to take right now, step by step.","Who, if anyone, is walking with you? What do you talk about?"],
+["I am a warm memory in someone's life.","Whose childhood or youth did you make brighter?","What did you give them that you once needed yourself?"],
+["I make peace with my pace.","What are you doing at just the right speed?","What did you have to slow down or let go of to find that speed?"],
+["I choose what stays and what goes.","What are you keeping in your life on purpose?","What are you keeping only out of habit?"],
+["I am moved by music, art and words.","What piece of art has touched you? What did it stir up?","What had you never been able to put into words until then?"],
+["I am allowed to ask why.","What have you always done a certain way? Why?","What would you lose, or gain, by doing it another way?"],
+["I am grateful for good conversation.","What was the best conversation you had this month?","What did you say that you hadn't planned to?"],
+["I am strong in the places I have mended.","What part of you is stronger because of what you've been through?","What still aches a little, and what does it need?"],
+["I end things with kindness.","How do you like to say goodbye?","Is there a goodbye you never got to say?"],
+["I am a believer in better days.","What does a better day look like? Which piece of it can you have today?","What made the harder days bearable?"],
+["I am full of life.","When did you last feel full of energy? What were you doing?","What tends to use that energy up?"],
+["I trust the love I have given.","How has your love changed someone's life?","How has giving it changed you?"],
+["I am allowed to treat myself.","What small treat would make this week feel special?","Do you ever feel guilty about treating yourself? Why?"],
+["I appreciate my own hard work.","What did you work hard at this week? Thank yourself in writing.","What were you working for, underneath it all?"],
+["I am at peace with my choices.","Which choice would you make again without a second thought?","What did you know about yourself when you made it?"],
+["I am a collector of kind words.","Write down the kindest words you've heard this month.","Which of them did you find hardest to believe?"],
+["I choose hope on purpose.","What is one hopeful thing happening in the world or near you?","What part would you like to play in it?"],
+["I can hold my own hand.","What comforting words do you most like to hear? Say them to yourself here.","Who used to say those words to you, or who do you wish had?"],
+["I am comfortable with not knowing.","What mystery are you happy to leave unsolved?","What question do you still wish you could answer?"],
+["I am building days I enjoy.","What would you add to an ordinary Tuesday to make it better?","What do your ordinary days say about what you love?"],
+["I am allowed to be silly.","Write the silliest thing you can think of, then a sillier one.","When did you learn to be serious?"],
+["I am proud of my heart.","When did your heart lead you well?","When did following your heart hurt, and are you glad you did it anyway?"],
+["I let my home hug me.","What sound, light or smell makes you feel you're home?","What did home sound and smell like when you were a child?"],
+["I am steady, and I am loved.","What makes you feel steady? Who makes you feel loved?","When did you last tell them so?"],
+["I notice what is going right.","List everything that's going right, however small.","Which of these did you once think would never go right?"],
+["I give myself permission to pause.","If you paused right now, what would you want to think about?","What have you been too busy to feel?"],
+["I am thankful for my own company.","What would a perfect solo day trip look like?","What would you want to come home knowing?"],
+["I carry wisdom worth sharing.","What three pieces of advice would you put in a time capsule?","What mistake taught you the most important one?"],
+["I am friends with the unknown.","What unexpected thing turned out to be a gift?","What did you have to believe to get through it before you knew?"],
+["I love how much there is to love.","List twenty things you love, as fast as you can.","Which one on the list makes your chest feel warm? Why?"],
+["I close this chapter with gratitude.","What are you thankful for from the past month?","What was hard this month that you're strangely grateful for too?"],
+["I am ready for a brand new day.","What would you like tomorrow to feel like? What can you do tonight to help?","What are you ready to leave in today?"]
 ];
 const $=i=>document.getElementById(i);
 let back=0,seen,pick=-1,deck=[],opened=null,cur=null;
@@ -561,6 +578,20 @@ const keep=async e=>{
 const flush=()=>{if(timer){clearTimeout(timer);timer=0;keep(cur)}};
 $("text").oninput=()=>{cur.text=$("text").value;$("status").textContent="Saving...";clearTimeout(timer);timer=setTimeout(flush,500)};
 $("text").onblur=flush;
+
+// ---- Go deeper: the prompt's own follow-up first, then a few that suit any prompt ----
+const more=["What feeling comes up as you write about this?","Why do you think that came to mind first?","What would you like to remember about this a year from now?"];
+const deepLeft=()=>[days.find(d=>d[0]===cur.say)?.[2],...more].filter(q=>q&&!cur.deep.includes(q));
+const drawDeep=()=>{
+  cur.deep=cur.deep||[];
+  $("deeper").replaceChildren(...cur.deep.map(q=>el("li","",q)));
+  $("deep").textContent=cur.deep.length?"Even deeper":"Go deeper";$("deep").hidden=!deepLeft().length;
+};
+$("deep").onclick=()=>{
+  cur.deep.push(deepLeft()[0]);drawDeep();
+  if($("deep").hidden)$("text").focus();
+  if(cur.text.trim()||cur.pics.length)keep(cur);
+};
 
 // ---- Pictures and scans ----
 const thumbs=(box,e)=>{
@@ -631,7 +662,7 @@ $("viewer").onclose=()=>{URL.revokeObjectURL($("big").src);$("big").removeAttrib
 $("removepic").onclick=async()=>{
   if(!confirm("Remove this picture from your journal?"))return;
   const [e,p]=seeing;e.pics=e.pics.filter(q=>q!==p);$("viewer").close();await keep(e);
-  if(e.id===cur.id)drawPics();if($("book").open)drawBook();
+  if(e.id===cur.id)drawPics();if(!$("book").hidden)drawBook();
 };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -645,13 +676,13 @@ $("fav").onclick=()=>toggleFav(cur.say,cur.ask);
 // ---- Looking back ----
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 let tab="past";
-const go=()=>{$("book").close();show();scrollTo(0,0)};
+const go=()=>{show();openTab("write")};
 const clearList=()=>{$("list").querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));$("list").replaceChildren()};
 const drawBook=()=>{
   clearList();const list=$("list"),past=tab==="past";
-  $("booktitle").textContent=past?"Look back":"Favorites";$("safe").hidden=!past;$("yearrow").hidden=true;
+  $("look").setAttribute("aria-pressed",past);$("favs").setAttribute("aria-pressed",!past);$("safe").hidden=!past;$("yearrow").hidden=true;
   if(!past){
-    if(!favs.length)list.append(el("p","empty","No favorites yet. Tap the heart under a prompt to keep it here."));
+    if(!favs.length)list.append(el("p","empty","No favorites yet. Tap Add to favorites under a prompt to keep it here."));
     for(const f of favs){
       const c=el("article","card"),r=el("div","row"),a=el("button","","Write about it"),b=el("button","","Remove");
       a.onclick=()=>{opened=null;back=0;pick=days.findIndex(d=>d[0]===f.say);if(pick<0)opened={date:iso(new Date()),...f};go()};
@@ -668,7 +699,7 @@ const drawBook=()=>{
   for(const e of all.filter(e=>e.date.startsWith(y))){
     if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);list.append(el("h3","",nice(e.date,{month:"long"})))}
     const c=el("article","card"),p=el("div","pics"),b=el("button","","Open this day");
-    c.append(el("p","day",nice(e.date)),el("h4","",e.say),el("p","q",e.ask));
+    c.append(el("p","day",nice(e.date)),el("h4","",e.say),el("p","q",e.ask),...(e.deep||[]).map(q=>el("p","q",q)));
     if(e.text.trim())c.append(el("p","t",e.text));
     thumbs(p,e);if(e.pics.length)c.append(p);
     b.onclick=()=>{opened=e;pick=-1;back=Math.max(0,Math.round((new Date(iso(new Date())+"T12:00")-new Date(e.date+"T12:00"))/864e5));go()};
@@ -676,8 +707,16 @@ const drawBook=()=>{
   }
 };
 $("year").onchange=drawBook;
-const openBook=t=>{flush();tab=t;$("safenote").textContent="";drawBook();$("book").showModal();$("book").scrollTop=0};
-$("look").onclick=()=>openBook("past");$("favs").onclick=()=>openBook("favs");$("book").onclose=clearList;
+const openTab=t=>{
+  flush();const w=t==="write";
+  $("skybox").hidden=$("write").hidden=!w;$("book").hidden=w;
+  for(const [k,on] of [["tab-write",w],["tab-book",!w]]){$(k).setAttribute("aria-selected",on);$(k).tabIndex=on?0:-1}
+  $("safenote").textContent="";if(w)clearList();else drawBook();
+  scrollTo(0,0);
+};
+$("tab-write").onclick=()=>openTab("write");$("tab-book").onclick=()=>openTab("book");
+$("tabs").onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const t=$("book").hidden?"book":"write";openTab(t);$("tab-"+t).focus()}};
+$("look").onclick=()=>{tab="past";drawBook()};$("favs").onclick=()=>{tab="favs";drawBook()};
 
 // ---- Backup: one line of text per entry, so a full year never has to fit in one string ----
 const dataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
@@ -710,7 +749,7 @@ $("restorefile").onchange=async ev=>{
     const id=o.date+"|"+o.say,had=entries.get(id);
     if(had&&had.updated>=o.updated)return; // keep whichever version is newer
     const pics=[];for(const p of o.pics)if(/^data:image\/jpeg;base64,/.test(p))pics.push(await(await fetch(p)).blob());
-    const e={id,date:o.date,say:o.say,ask:String(o.ask),text:o.text,pics,updated:+o.updated||0};
+    const e={id,date:o.date,say:o.say,ask:String(o.ask),text:o.text,pics,deep:Array.isArray(o.deep)?o.deep.filter(q=>typeof q==="string"):[],updated:+o.updated||0};
     await write(e);entries.set(id,e);n++;
   };
   try{
@@ -737,9 +776,9 @@ const show=()=>{
   $("next").disabled=back===0;$("today").disabled=back===0&&pick<0&&!opened;
   $("prev").disabled=back>=days.length-1;
   const id=date+"|"+say;
-  cur=entries.get(id)||{id,date,say,ask,text:"",pics:[]};
+  cur=entries.get(id)||{id,date,say,ask,text:"",pics:[],deep:[]};
   $("text").value=cur.text;$("status").textContent="";
-  drawPics();drawFav();
+  drawPics();drawFav();drawDeep();
 };
 $("prev").onclick=()=>{opened=null;pick=-1;back++;show()};
 $("next").onclick=()=>{opened=null;pick=-1;back--;show()};
@@ -822,7 +861,7 @@ paint(saved||"sunrise");
 const roll=()=>{if(new Date().toDateString()!==seen&&!busy&&document.activeElement!==$("text")&&!document.querySelector("dialog[open]")){opened=null;pick=-1;back=0;show()}};
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden){flush();return}
-  if(!busy&&document.activeElement!==$("text")&&db){await load();cur=entries.get(cur.id)||cur;$("text").value=cur.text;drawPics()}
+  if(!busy&&document.activeElement!==$("text")&&db&&!$("viewer").open){await load();cur=entries.get(cur.id)||cur;$("text").value=cur.text;drawPics();drawDeep();if(!$("book").hidden)drawBook()}
   roll();
 });
 addEventListener("pagehide",()=>flush());setInterval(roll,60000);
