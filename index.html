@@ -115,6 +115,13 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 .card .day{font-weight:700;font-size:15px}.card .q{color:#66515a}.card .t{white-space:pre-wrap}
 .card .pics{justify-content:flex-start}.card button{color:#2b1a22;border-color:#8a6a75}
 .card button:focus-visible{outline-color:#2b1a22}
+#yearrow{align-items:center}
+#filters{display:grid;gap:12px;padding:16px;border-radius:18px;background:#ffffff17}
+#filters label{display:grid;gap:4px;font-weight:700}
+#filters input{width:100%;min-height:48px;padding:0 14px;border:2px solid var(--accent);border-radius:14px;background:#fffaf0;color:#2b1a22;font:17px Nunito,system-ui,sans-serif;color-scheme:light;-webkit-appearance:none;appearance:none}
+#filters input::placeholder{color:#75646b}#filters input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#clear{justify-self:center}
+@media (min-width:560px){#filters{grid-template-columns:1fr 1fr}#clear,#found{grid-column:1/-1}}
 #year{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;border-radius:23px;padding:0 16px;border:2px solid var(--accent);background:var(--land);color:#fff6e6}
 #big{display:block;max-width:100%;margin:0 auto;border-radius:8px}
 .empty{text-align:center;padding:30px 0}
@@ -192,7 +199,13 @@ button:disabled{opacity:.45;cursor:default}
   <div class="inside">
     <h2 id="booktitle">My journal</h2>
     <div class="row"><button id="look" aria-pressed="true">What I wrote</button><button id="favs" aria-pressed="false">Favorites</button></div>
-    <div class="row" id="yearrow"><label>Year <select id="year"></select></label></div>
+    <div class="row" id="yearrow"><label id="yearpick">Year <select id="year"></select></label><button id="filter" aria-expanded="false" aria-controls="filters">Filter</button></div>
+    <div id="filters" hidden>
+      <label>By prompt<input type="search" id="byprompt" placeholder="A word, like home or joy" autocomplete="off" enterkeyhint="search"></label>
+      <label>By day<input type="date" id="byday"></label>
+      <button id="clear">Clear</button>
+      <p id="found" class="small" role="status"></p>
+    </div>
     <div id="list" class="inside" style="padding:0;width:100%"></div>
     <div id="safe" class="inside" style="padding:0">
       <h3>Keep it safe</h3>
@@ -709,9 +722,11 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 let tab="past";
 const go=()=>{show();openTab("write")};
 const clearList=()=>{$("list").querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));$("list").replaceChildren()};
+const plain=t=>t.toLowerCase().replace(/[\u2018\u2019]/g,"'");
 const drawBook=()=>{
   clearList();const list=$("list"),past=tab==="past";
   $("look").setAttribute("aria-pressed",past);$("favs").setAttribute("aria-pressed",!past);$("safe").hidden=!past;$("yearrow").hidden=true;
+  const open=$("filter").getAttribute("aria-expanded")==="true";$("filters").hidden=true;
   if(!past){
     if(!favs.length)list.append(el("p","empty","No favorites yet. Tap Add to favorites under a prompt to keep it here."));
     for(const f of favs){
@@ -725,10 +740,15 @@ const drawBook=()=>{
   const all=[...entries.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   if(!all.length){list.append(el("p","empty","Nothing here yet. What you write and scan will show up here, day by day."));return}
   const years=[...new Set(all.map(e=>e.date.slice(0,4)))].reverse(),y=years.includes($("year").value)?$("year").value:years[0];
-  $("year").replaceChildren(...years.map(v=>new Option(v,v,false,v===y)));$("yearrow").hidden=false;
+  $("year").replaceChildren(...years.map(v=>new Option(v,v,false,v===y)));$("yearrow").hidden=false;$("filters").hidden=!open;
+  // A filter looks through every year, so the year picker steps aside while one is on
+  const words=open?plain($("byprompt").value).split(/\s+/).filter(Boolean):[],day=open?$("byday").value:"",on=!!(words.length||day);
+  $("yearpick").hidden=on;$("clear").disabled=!on;
+  const shown=all.filter(e=>on?(!day||e.date===day)&&words.every(w=>plain([e.say,e.ask,...(e.deep||[])].join(" ")).includes(w)):e.date.startsWith(y));
+  $("found").textContent=on?(shown.length?`${shown.length} ${shown.length===1?"entry":"entries"} found`:day&&!words.length?"Nothing was written on that day.":"No entries match. Try another word or day."):"";
   let month="";
-  for(const e of all.filter(e=>e.date.startsWith(y))){
-    if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);list.append(el("h3","",nice(e.date,{month:"long"})))}
+  for(const e of shown){
+    if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);list.append(el("h3","",nice(e.date,on?{month:"long",year:"numeric"}:{month:"long"})))}
     const c=el("article","card"),p=el("div","pics"),b=el("button","","Open this day");
     c.append(el("p","day",nice(e.date)),el("h4","",e.say),el("p","q",e.ask),...(e.deep||[]).map(q=>el("p","q",q)));
     if(e.text.trim())c.append(el("p","t",e.text));
@@ -738,6 +758,14 @@ const drawBook=()=>{
   }
 };
 $("year").onchange=drawBook;
+$("byprompt").oninput=$("byday").oninput=()=>drawBook();
+const clearFilter=()=>{$("byprompt").value=$("byday").value="";drawBook()};
+$("clear").onclick=clearFilter;
+$("filter").onclick=()=>{
+  const open=$("filter").getAttribute("aria-expanded")!=="true";
+  $("filter").setAttribute("aria-expanded",open);$("filter").textContent=open?"Close filter":"Filter";
+  clearFilter();
+};
 const openTab=t=>{
   flush();const w=t==="write";
   $("skybox").hidden=$("write").hidden=!w;$("book").hidden=w;
