@@ -129,13 +129,15 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 #drift i{position:absolute;left:var(--x);top:-24px;width:var(--w);opacity:.85;animation:drift var(--t) linear var(--d) infinite}
 #drift svg{display:block;width:100%}
 .hills{overflow:visible;clip-path:inset(-260px 0 0)}
-.spin{animation:spin 16s linear infinite}.bob{animation:bob 7s ease-in-out infinite alternate}.twinkle{animation:twinkle 2.6s ease-in-out infinite alternate}.glide{animation:glide 34s linear infinite}
-g:nth-of-type(even)>.bob{animation-duration:9s}g:nth-of-type(odd)>.twinkle{animation-delay:-1.3s}g:nth-of-type(even)>.glide{animation-delay:-17s}
+.spin{animation:spin 16s linear infinite}.bob{animation:bob 7s ease-in-out infinite alternate}.twinkle{animation:twinkle 2.6s ease-in-out infinite alternate}.glide{animation:glide 48s linear infinite}.soar{animation:soar 7s ease-in-out infinite alternate}.wing{animation:wing 9s ease-in-out infinite}
+g:nth-of-type(even)>.bob{animation-duration:9s}g:nth-of-type(odd)>.twinkle{animation-delay:-1.3s}g:nth-of-type(even)>.glide{animation-duration:61s;animation-delay:-28s}g:nth-of-type(even)>.glide .soar{animation-duration:8.6s}g:nth-of-type(even)>.glide .wing{animation-delay:-4s}
 fieldset i svg *{animation:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bob{from{transform:translate(-5px,5px)}to{transform:translate(7px,-9px)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:1}}
-@keyframes glide{0%{transform:translate(-1500px,30px)}50%{transform:translate(0,-16px)}100%{transform:translate(1500px,20px)}}
+@keyframes glide{from{transform:translateX(-1500px)}to{transform:translateX(1500px)}}
+@keyframes soar{from{transform:translateY(20px) rotate(-9deg)}to{transform:translateY(-22px) rotate(7deg)}}
+@keyframes wing{0%,58%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}66%{transform:rotate(17deg)}73%{transform:rotate(-15deg)}81%{transform:rotate(13deg)}89%{transform:rotate(-7deg)}}
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(16vw,27vh) rotate(110deg)}50%{transform:translate(20vw,53vh) rotate(170deg)}75%{transform:translate(38vw,80vh) rotate(290deg)}100%{transform:translate(44vw,108vh) rotate(380deg)}}
 @media (prefers-reduced-motion:reduce){#drift{display:none!important}[data-scene=japan] #petals{display:block}}
 #shoot{display:none;position:absolute;inset:0;overflow:hidden}[data-scene=night] #shoot{display:block}
@@ -876,7 +878,8 @@ const timber=`<path fill="#fffaf0" d="M-24 0V-30L0-56L24-30V0Z"/><path fill="non
 const balloon=`<g class="bob"><path fill="none" stroke="#7a4a2b" stroke-width="1.5" d="M-6-15L-5-7M6-15L5-7"/><path fill="#e8705f" d="M0-60C-29-60-28-31-7-14H7C28-31 29-60 0-60Z"/><path fill="#fffaf0" d="M0-60C-14-56-13-30-3-14H3C13-30 14-56 0-60Z"/><path fill="#7a4a2b" d="M-6-8H6L5 1H-5Z"/></g>`;
 const sparkle=`<path class="twinkle" fill="#fff6cf" d="M0-9L2-2L9 0L2 2L0 9L-2 2L-9 0L-2-2Z"/>`;
 const sunflower=`<path stroke="#5f7a35" stroke-width="4" fill="none" d="M0 16V-26M0-4Q-12-6-14-14M0 2Q12 0 14-8"/><g transform="translate(0 -32)"><g fill="#fbc02d">${[0,1,2,3,4,5,6,7,8,9].map(a=>`<ellipse transform="rotate(${a*36})" cy="-12" rx="4.5" ry="8"/>`).join("")}</g><circle r="8" fill="#5b2d16"/></g>`;
-const condor=`<g class="glide"><path fill="light-dark(#2b3350,#aab3d6)" d="M0 0Q-14-12-44-8Q-58-6-72 2Q-50-2-40 4Q-20 8-8 8L-5 20H5L8 8Q20 8 40 4Q50-2 72 2Q58-6 44-8Q14-12 0 0Z"/><circle cy="-2" r="4.5" fill="#fffaf0"/></g>`;
+const wing=`<path class="wing" d="M0-3C-9-15-24-22-39-18C-51-15-61-6-70 6Q-61 1-56 1Q-62 6-65 13Q-56 5-50 4Q-54 9-55 15Q-47 6-41 4C-28 1-14 5 0 6Z"/>`;
+const condor=`<g class="glide"><g class="soar" fill="light-dark(#3d4566,#aab3d6)">${wing}<g transform="scale(-1 1)">${wing}</g><path d="M-5-3Q0-9 5-3Q7 6 3 14L8 25Q0 29-8 25L-3 14Q-7 6-5-3Z"/><circle cx="1" cy="-8" r="3.6"/><path fill="#fffaf0" d="M-4-4Q0-7 5-4Q1-1-4-4Z"/></g></g>`;
 const guanaco=`<path fill="#d1945a" d="M-22-22Q-20-34-4-33H10Q17-35 19-46L21-58L23-65L27-59Q36-58 37-53L28-50Q28-34 24-24Q22-18 18-17V0H13V-16H-10V0H-15V-17Q-22-16-22-22Z"/><path fill="#fffaf0" d="M-12-18Q4-26 17-18L16-15H-12Z"/>`;
 const elephant=`<path fill="#928b9e" d="M-34 0V-28Q-34-48-10-48H10Q14-57 26-57Q42-55 42-38L41-13Q41-5 48-6V0Q34 3 33-12L32-22Q26-18 20-20V0H9V-14H-20V0Z"/><path fill="none" stroke="#928b9e" stroke-width="3" d="M-33-34Q-41-28-39-17"/><path fill="#fffaf0" d="M31-24Q38-20 44-24Q39-15 30-19Z"/><path fill="#766f84" d="M8-46Q22-54 26-40Q24-25 15-24Q6-30 8-46Z"/><circle cx="33" cy="-42" r="2" fill="#2a2433"/><path fill="#c9304f" d="M-22-50H4V-24H-22Z"/><path fill="none" stroke="#fcc05c" stroke-width="3" d="M-22-27H4M-22-34H4"/><path fill="#fcc05c" d="M19-55Q27-60 36-54L30-47Z"/>`;
 const lotus=`<path fill="#f27ba5" d="M0 0Q-18-2-22-12Q-12-12-8-6Q-12-16-6-20Q-2-14 0-24Q2-14 6-20Q12-16 8-6Q12-12 22-12Q18-2 0 0Z"/>`;
