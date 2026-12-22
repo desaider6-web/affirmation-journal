@@ -604,24 +604,51 @@ const openDb=async()=>{
   q.onupgradeneeded=()=>q.result.createObjectStore("entries",{keyPath:"id"});
   db=await wrap(q);
 };
-const load=async()=>{const all=await wrap(db.transaction("entries").objectStore("entries").getAll());entries=new Map(all.map(e=>[e.id,e]))};
+const readAll=async()=>new Map((await wrap(db.transaction("entries").objectStore("entries").getAll())).map(e=>[e.id,e]));
+const load=async()=>{entries=await readAll()};
+// Pick up changes made in another window, but never while something here is still being saved
+let saves=0,again=0;
+const refresh=async()=>{
+  const blocked=()=>busy||timer||saves||unsaved||$("viewer").open;
+  clearTimeout(again);if(!db)return;
+  if(blocked()){again=setTimeout(refresh,800);return}
+  let fresh;try{fresh=await readAll()}catch{return}
+  if(blocked()){again=setTimeout(refresh,800);return}
+  entries=fresh;
+  const {id,date,say,ask,deep}=cur;
+  cur=entries.get(id)||{id,date,say,ask,text:"",pics:[],deep};
+  if(opened)opened=entries.get(opened.id)||opened;
+  if($("text").value!==cur.text)$("text").value=cur.text;
+  drawPics();drawDeep();if(!$("book").hidden)drawBook();
+};
 const write=e=>new Promise((ok,no)=>{
   if(!db)return no(new Error("no database"));
   const t=db.transaction("entries","readwrite"),st=t.objectStore("entries");
   if(e.text.trim()||e.pics.length)st.put(e);else st.delete(e.id);
   t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);
 });
+// Words are also noted instantly in a draft, so closing the app mid-sentence loses nothing
+const readDraft=()=>{try{const d=JSON.parse(localStorage.getItem("draft"));return d&&typeof d.id==="string"&&typeof d.text==="string"?d:null}catch{return null}};
+const lastDraft=readDraft();
+const others="BroadcastChannel" in window?new BroadcastChannel("journal"):null;
+let unsaved=false;
 const keep=async e=>{
-  e.updated=Date.now();
+  e.updated=Date.now();saves++;
   if(e.text.trim()||e.pics.length)entries.set(e.id,e);else entries.delete(e.id);
   try{
-    await write(e);if(e===cur)$("status").textContent="Saved";
+    const text=e.text;await write(e);unsaved=false;
+    const d=readDraft();if(d&&d.id===e.id&&d.text===text)localStorage.removeItem("draft");
+    others?.postMessage("saved");
+    if(e===cur&&!timer)$("status").textContent="Saved";
     navigator.storage?.persist?.().catch(()=>{});
     return true;
-  }catch{$("status").textContent="This couldn't be saved. The device may be out of space, or the browser may be in private mode.";return false}
+  }catch{unsaved=true;$("status").textContent="This couldn't be saved. The device may be out of space, or the browser may be in private mode.";return false}
+  finally{saves--}
 };
 const flush=()=>{if(timer){clearTimeout(timer);timer=0;keep(cur)}};
-$("text").oninput=()=>{cur.text=$("text").value;$("status").textContent="Saving...";clearTimeout(timer);timer=setTimeout(flush,500)};
+$("text").oninput=()=>{cur.text=$("text").value;
+  try{const {id,date,say,ask,text,deep}=cur;localStorage.setItem("draft",JSON.stringify({id,date,say,ask,text,deep}))}catch{}
+  $("status").textContent="Saving...";clearTimeout(timer);timer=setTimeout(flush,500)};
 $("text").onblur=flush;
 
 // ---- Go deeper: the prompt's own follow-up first, then a few that suit any prompt ----
@@ -1001,16 +1028,24 @@ paint(saved||"sunrise");
 const roll=()=>{if(new Date().toDateString()!==seen&&!busy&&document.activeElement!==$("text")&&!document.querySelector("dialog[open]")){opened=null;pick=-1;back=0;show()}};
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden){flush();return}
-  if(!busy&&document.activeElement!==$("text")&&db&&!$("viewer").open){await load();cur=entries.get(cur.id)||cur;$("text").value=cur.text;drawPics();drawDeep();if(!$("book").hidden)drawBook()}
-  roll();
+  await refresh();roll();
 });
+if(others)others.onmessage=refresh;
 addEventListener("pagehide",()=>flush());setInterval(roll,60000);
 show();
 (async()=>{
   try{await openDb();await load()}catch{$("status").textContent="This browser can't save entries here. Private mode may be on.";return}
-  // Anything typed while the journal was still opening is kept
-  if(cur.text){const typed=cur.text;clearTimeout(timer);timer=0;const old=entries.get(cur.id);if(old){old.text=old.text?old.text+"\n"+typed:typed;cur=old}$("text").value=cur.text;drawPics();keep(cur)}
-  else show();
+  // Words from last time that were typed but not saved yet
+  if(lastDraft){
+    const {id,date,say,ask,text,deep}=lastDraft,e=entries.get(id)||{id,date,say,ask,text:"",pics:[],deep:Array.isArray(deep)?deep:[]};
+    if(e.text!==text){e.text=text;await keep(e)}else if(readDraft()?.text===text)localStorage.removeItem("draft");
+  }
+  // Anything typed or added while the journal was still opening is kept
+  if(cur.text||cur.pics.length){
+    const now=cur,old=entries.get(cur.id);clearTimeout(timer);timer=0;
+    if(old&&old!==now){if(now.text)old.text=old.text?old.text+"\n"+now.text:now.text;old.pics.push(...now.pics);cur=old;$("text").value=cur.text;drawPics();drawDeep()}
+    keep(cur);
+  }else show();
 })();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
