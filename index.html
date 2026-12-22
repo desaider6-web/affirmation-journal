@@ -120,8 +120,8 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 #filters label{display:grid;gap:4px;font-weight:700}
 #filters input{width:100%;min-height:48px;padding:0 14px;border:2px solid var(--accent);border-radius:14px;background:#fffaf0;color:#2b1a22;font:17px Nunito,system-ui,sans-serif;color-scheme:light;-webkit-appearance:none;appearance:none}
 #filters input::placeholder{color:#75646b}#filters input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#clear{justify-self:center}
-@media (min-width:560px){#filters{grid-template-columns:1fr 1fr}#clear,#found{grid-column:1/-1}}
+#clear{justify-self:center}#order button{flex:1 1 130px;max-width:220px;padding:0 10px}
+@media (min-width:560px){#filters{grid-template-columns:1fr 1fr}#order,#clear,#found{grid-column:1/-1}}
 #year{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;border-radius:23px;padding:0 16px;border:2px solid var(--accent);background:var(--land);color:#fff6e6}
 #big{display:block;max-width:100%;margin:0 auto;border-radius:8px}
 .empty{text-align:center;padding:30px 0}
@@ -201,6 +201,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="row"><button id="look" aria-pressed="true">What I wrote</button><button id="favs" aria-pressed="false">Favorites</button></div>
     <div class="row" id="yearrow"><label id="yearpick">Year <select id="year"></select></label><button id="filter" aria-expanded="false" aria-controls="filters">Filter</button></div>
     <div id="filters" hidden>
+      <div id="order" class="row" role="group" aria-label="Order"><button id="oldest">Oldest first</button><button id="newest">Newest first</button></div>
       <label>By prompt<input type="search" id="byprompt" placeholder="A word, like home or joy" autocomplete="off" enterkeyhint="search"></label>
       <label>By day<input type="date" id="byday"></label>
       <button id="clear">Clear</button>
@@ -722,6 +723,7 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 let tab="past";
 const go=()=>{show();openTab("write")};
 const clearList=()=>{$("list").querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));$("list").replaceChildren()};
+let newest=false;try{newest=localStorage.getItem("order")==="newest"}catch{}
 const plain=t=>t.toLowerCase().replace(/[\u2018\u2019]/g,"'");
 const drawBook=()=>{
   clearList();const list=$("list"),past=tab==="past";
@@ -745,6 +747,8 @@ const drawBook=()=>{
   const words=open?plain($("byprompt").value).split(/\s+/).filter(Boolean):[],day=open?$("byday").value:"",on=!!(words.length||day);
   $("yearpick").hidden=on;$("clear").disabled=!on;
   const shown=all.filter(e=>on?(!day||e.date===day)&&words.every(w=>plain([e.say,e.ask,...(e.deep||[])].join(" ")).includes(w)):e.date.startsWith(y));
+  if(newest)shown.reverse();
+  $("oldest").setAttribute("aria-pressed",!newest);$("newest").setAttribute("aria-pressed",newest);
   $("found").textContent=on?(shown.length?`${shown.length} ${shown.length===1?"entry":"entries"} found`:day&&!words.length?"Nothing was written on that day.":"No entries match. Try another word or day."):"";
   let month="";
   for(const e of shown){
@@ -759,6 +763,8 @@ const drawBook=()=>{
 };
 $("year").onchange=drawBook;
 $("byprompt").oninput=$("byday").oninput=()=>drawBook();
+const setOrder=v=>{newest=v;try{localStorage.setItem("order",v?"newest":"oldest")}catch{}drawBook()};
+$("oldest").onclick=()=>setOrder(false);$("newest").onclick=()=>setOrder(true);
 const clearFilter=()=>{$("byprompt").value=$("byday").value="";drawBook()};
 $("clear").onclick=clearFilter;
 $("filter").onclick=()=>{
