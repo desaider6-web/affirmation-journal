@@ -12,11 +12,11 @@
 <style>
 @font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 @font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--sky:light-dark(#ffc98a,#2b2350);--low:light-dark(#ffe3b0,#6a4a7c);--ink:light-dark(#43172a,#fff1dc);--sun:light-dark(#fff0c4,#443a72);--far:light-dark(#8fb98a,#3a5a63);--mid:light-dark(#4c8a68,#234a4c);--land:light-dark(#17483f,#0f2d2e);--poppy:light-dark(#e8432e,#e8604c);--accent:#ffd08f}
-:root[data-scene=ocean]{--sky:light-dark(#9adcf0,#10294d);--low:light-dark(#e2f6f3,#2b5a80);--ink:light-dark(#0b2f4a,#eaf7ff);--sun:light-dark(#fff3bd,#23477a);--far:light-dark(#5cb8cc,#27607f);--mid:light-dark(#2387a8,#184764);--land:light-dark(#0b4468,#0a2740);--accent:#ffd98a}
-:root[data-scene=blossom]{--sky:light-dark(#ffc4d3,#3d1b3b);--low:light-dark(#ffe9e4,#80466a);--ink:light-dark(#571638,#ffeaf1);--sun:light-dark(#fff6ee,#5b2d55);--far:light-dark(#ee9db6,#7b4668);--mid:light-dark(#c75f86,#5a2c4d);--land:light-dark(#6e1f45,#35152e);--poppy:#ffb3c9;--accent:#ffc7d8}
-:root[data-scene=lavender]{--sky:light-dark(#cdbcf5,#251c4a);--low:light-dark(#f4e4fa,#5c4691);--ink:light-dark(#2f1a5c,#f2eaff);--sun:light-dark(#fff4cf,#40327a);--far:light-dark(#a78fdc,#57468a);--mid:light-dark(#7a5cbd,#3d2f6c);--land:light-dark(#3b2670,#1f1740);--poppy:#c9a7ff;--accent:#e3cfff}
-:root[data-scene=night]{--sky:#0d1438;--low:#33407c;--ink:#fdf3d7;--sun:#26316a;--far:#3a4a86;--mid:#232f63;--land:#0e1534;--poppy:#f2e3a4;--accent:#f6e3a1}
+:root{--sun:#fcc05c;--hill:max(clamp(120px,22vh,210px),17.5vw);--sunsize:clamp(170px,17vw,300px);color-scheme:light dark;--sky:light-dark(#ffc98a,#2b2350);--low:light-dark(#ffe3b0,#6a4a7c);--ink:light-dark(#43172a,#fff1dc);--far:light-dark(#8fb98a,#3a5a63);--mid:light-dark(#4c8a68,#234a4c);--land:light-dark(#17483f,#0f2d2e);--poppy:light-dark(#e8432e,#e8604c);--accent:#ffd08f}
+:root[data-scene=ocean]{--sky:light-dark(#9adcf0,#10294d);--low:light-dark(#e2f6f3,#2b5a80);--ink:light-dark(#0b2f4a,#eaf7ff);--far:light-dark(#5cb8cc,#27607f);--mid:light-dark(#2387a8,#184764);--land:light-dark(#0b4468,#0a2740);--accent:#ffd98a}
+:root[data-scene=blossom]{--sky:light-dark(#ffc4d3,#3d1b3b);--low:light-dark(#ffe9e4,#80466a);--ink:light-dark(#571638,#ffeaf1);--far:light-dark(#ee9db6,#7b4668);--mid:light-dark(#c75f86,#5a2c4d);--land:light-dark(#6e1f45,#35152e);--poppy:#ffb3c9;--accent:#ffc7d8}
+:root[data-scene=lavender]{--sky:light-dark(#cdbcf5,#251c4a);--low:light-dark(#f4e4fa,#5c4691);--ink:light-dark(#2f1a5c,#f2eaff);--far:light-dark(#a78fdc,#57468a);--mid:light-dark(#7a5cbd,#3d2f6c);--land:light-dark(#3b2670,#1f1740);--poppy:#c9a7ff;--accent:#e3cfff}
+:root[data-scene=night]{--sky:#0d1438;--low:#33407c;--ink:#fdf3d7;--far:#3a4a86;--mid:#232f63;--land:#0e1534;--poppy:#f2e3a4;--accent:#f6e3a1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -29,11 +29,11 @@ h1{font:500 clamp(34px,7vw,52px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
 <body>
 <style>
 .sky{flex:1 0 auto;min-height:56%;background:linear-gradient(var(--sky),var(--low));display:flex;flex-direction:column;position:relative}
-.words{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:36px 20px 20px;position:relative;z-index:1}
+.words{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:36px 20px calc(var(--sunsize)*.5 + 16px);position:relative;z-index:1}
 .words h1{max-width:17em;min-height:2.2em;display:grid;place-items:center}
 .words p{font-weight:700}
-.sun{position:absolute;left:50%;bottom:20px;width:min(440px,88vw);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%)}
-.hills{display:block;width:100%;height:max(clamp(120px,22vh,210px),17.5vw);position:relative;z-index:1;margin-bottom:-1px}
+.sun{position:absolute;left:50%;bottom:calc(var(--hill) - var(--sunsize)*.5);width:var(--sunsize);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%)}
+.hills{display:block;width:100%;height:var(--hill);position:relative;z-index:1;margin-bottom:-1px}
 </style>
 <div id="tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="tab-write" aria-controls="write" aria-selected="true">Write</button>
@@ -42,6 +42,7 @@ h1{font:500 clamp(34px,7vw,52px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
 <header class="sky" id="skybox">
   <svg id="stars" aria-hidden="true"></svg>
   <svg id="petals" aria-hidden="true"></svg>
+  <div id="shoot" aria-hidden="true"><i></i><i></i><i></i></div>
   <svg id="moon" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fdf3d7" d="M62 6A46 46 0 1 0 94 68A38 38 0 0 1 62 6Z"/></svg>
   <div class="sun"></div>
   <div class="words" aria-live="polite">
@@ -73,7 +74,7 @@ fieldset button:hover:not([aria-pressed=true]),.own:hover{background:#ffffff17!i
 :root[data-scene=photo]{--ink:#fff;--land:#1b2a30}
 [data-scene=photo] .sky{min-height:68%;background-color:#1b2a30;background-size:cover;background-position:center}
 [data-scene=photo] .sun,[data-scene=photo] .hills{display:none}
-[data-scene=photo] .words{justify-content:flex-end;gap:4px;padding-top:42vh;background:linear-gradient(transparent 35%,#0b1417a8 68%,#1b2a30);text-shadow:0 1px 10px #000a}
+[data-scene=photo] .words{justify-content:flex-end;gap:4px;padding-top:42vh;padding-bottom:20px;background:linear-gradient(transparent 35%,#0b1417a8 68%,#1b2a30);text-shadow:0 1px 10px #000a}
 .words{color:var(--say,var(--ink))}
 #ask{color:var(--ask,#fff6e6)}main h2{color:var(--ask,var(--accent))}nav button{color:var(--ask,#fff6e6)}
 #reset{background:var(--accent);color:#1c1a2e}
@@ -115,7 +116,11 @@ summary:focus-visible{outline:3px solid #fff}#tools,#reset{margin-top:12px}
 #petals{position:absolute;inset:0;width:100%;height:100%}
 #moon{position:absolute;top:calc(80px + env(safe-area-inset-top));right:max(22px,14vw);width:clamp(46px,8vw,92px)}
 [data-scene=night] .sun{display:none}
-[data-scene=ocean] .sun{width:min(250px,54vw);bottom:clamp(60px,11vh,110px)}
+#shoot{display:none;position:absolute;inset:0;overflow:hidden}[data-scene=night] #shoot{display:block}
+#shoot i{position:absolute;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fdf3d700,#fffbe9);opacity:0;transform:rotate(26deg);animation:shoot 11s linear infinite}
+#shoot i:nth-child(1){left:4%;top:20%;animation-delay:1s}#shoot i:nth-child(2){left:46%;top:14%;animation-delay:4.5s}#shoot i:nth-child(3){left:20%;top:42%;animation-delay:8s}
+@keyframes shoot{0%{opacity:0;transform:rotate(26deg) translateX(-60px)}2%{opacity:1}7%{opacity:.9}11%,100%{opacity:0;transform:rotate(26deg) translateX(min(460px,70vw))}}
+@media (prefers-reduced-motion:reduce){#shoot i:nth-child(3){opacity:.8}}
 
 #stars{position:absolute;inset:0;width:100%;height:100%}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -796,7 +801,7 @@ $("shuffle").onclick=()=>{
 };
 // Backgrounds: the choice is remembered on this device
 const scenes=[["sunrise","Sunrise"],["ocean","Ocean"],["blossom","Blossom"],["lavender","Lavender"],["night","Starry night"]];
-const root=document.documentElement,vars=["sky","low","ink","sun","far","mid","land"];
+const root=document.documentElement,vars=["sky","low","ink","far","mid","land"];
 // Border and text colors: they stay the same on every background until reset
 const tints={edge:["edge","prev","borderTopColor"],say:["say-color","say","color"],ask:["ask-color","ask","color"]};
 let tint={};try{tint=JSON.parse(localStorage.getItem("tint"))||{}}catch{}
@@ -833,8 +838,8 @@ const art={
 };
 // Small previews for the background buttons
 const mini={
-  sunrise:`<rect width="46" height="46" fill="#ffc98a"/><circle cx="23" cy="23" r="11" fill="#fff0c4"/><path fill="#4c8a68" d="M0 28Q14 18 28 28T46 26V46H0Z"/><path fill="#17483f" d="M0 37Q18 28 46 37V46H0Z"/><circle cx="17" cy="33" r="3.5" fill="#e8432e"/><circle cx="29" cy="32" r="3.5" fill="#e8432e"/>`,
-  ocean:`<rect width="46" height="46" fill="#9adcf0"/><circle cx="23" cy="17" r="8" fill="#fff3bd"/><path fill="#5cb8cc" d="M0 23q6-6 12 0t12 0t12 0t12 0V46H0Z"/><path fill="#2387a8" d="M-6 31q6-6 12 0t12 0t12 0t12 0t12 0V46H0Z"/><path fill="#0b4468" d="M0 39q6-6 12 0t12 0t12 0t12 0V46H0Z"/>`,
+  sunrise:`<rect width="46" height="46" fill="#ffc98a"/><circle cx="23" cy="23" r="11" fill="#fcc05c"/><path fill="#4c8a68" d="M0 28Q14 18 28 28T46 26V46H0Z"/><path fill="#17483f" d="M0 37Q18 28 46 37V46H0Z"/><circle cx="17" cy="33" r="3.5" fill="#e8432e"/><circle cx="29" cy="32" r="3.5" fill="#e8432e"/>`,
+  ocean:`<rect width="46" height="46" fill="#9adcf0"/><circle cx="23" cy="17" r="8" fill="#fcc05c"/><path fill="#5cb8cc" d="M0 23q6-6 12 0t12 0t12 0t12 0V46H0Z"/><path fill="#2387a8" d="M-6 31q6-6 12 0t12 0t12 0t12 0t12 0V46H0Z"/><path fill="#0b4468" d="M0 39q6-6 12 0t12 0t12 0t12 0V46H0Z"/>`,
   blossom:`<rect width="46" height="46" fill="#ffd9e2"/><path fill="#c75f86" d="M0 36Q23 28 46 36V46H0Z"/><path stroke="#6e1f45" stroke-width="3.5" d="M23 39V22"/><g fill="#ff9dba"><circle cx="15" cy="20" r="7"/><circle cx="31" cy="20" r="7"/><circle cx="23" cy="13" r="8"/><circle cx="23" cy="22" r="6"/></g>`,
   lavender:`<rect width="46" height="46" fill="#e0d2fa"/><path fill="#7a5cbd" d="M0 22H46V46H0Z"/><g fill="#c9a7ff"><path d="M22 22L18 46H28L24 22Z"/><path d="M12 22L-3 46H8L15 22Z"/><path d="M31 22L38 46H49L34 22Z"/></g>`,
   night:`<rect width="46" height="46" fill="#1b2658"/><path fill="#fdf3d7" d="M29 7A9 9 0 1 0 37 19A8 8 0 0 1 29 7Z"/><g fill="#fdf3d7"><circle cx="11" cy="13" r="1.3"/><circle cx="17" cy="20" r="1"/><circle cx="15" cy="7" r="1"/></g><path fill="#3a4a86" d="M0 34L12 23L22 33L33 24L46 35V46H0Z"/><path fill="#0e1534" d="M0 39Q23 33 46 39V46H0Z"/>`
@@ -849,7 +854,7 @@ const paint=v=>{
   if(own){
     const [R,G,B]=[1,3,5].map(i=>{const c=parseInt(v.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});
     const light=.2126*R+.7152*G+.0722*B>.2,mix=(n,c)=>`color-mix(in oklab,${v} ${n}%,${c})`;
-    const set={sky:v,low:light?mix(45,"white"):mix(80,"black"),ink:light?"#24101c":"#fff6e6",sun:light?mix(30,"white"):mix(70,"black"),far:mix(75,"#10201f"),mid:mix(50,"#10201f"),land:mix(22,"#10201f")};
+    const set={sky:v,low:light?mix(45,"white"):mix(80,"black"),ink:light?"#24101c":"#fff6e6",far:mix(75,"#10201f"),mid:mix(50,"#10201f"),land:mix(22,"#10201f")};
     vars.forEach(k=>root.style.setProperty("--"+k,set[k]));
     $("own").value=v;
   }
