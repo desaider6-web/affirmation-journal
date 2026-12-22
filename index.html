@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily affirmation journal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Journal">
+<meta name="theme-color" content="#17483f">
+<style>
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--sky:light-dark(#ffc98a,#2b2350);--low:light-dark(#ffe3b0,#6a4a7c);--ink:light-dark(#43172a,#fff1dc);--sun:light-dark(#fff0c4,#443a72);--far:light-dark(#8fb98a,#3a5a63);--mid:light-dark(#4c8a68,#234a4c);--land:light-dark(#17483f,#0f2d2e);--poppy:light-dark(#e8432e,#e8604c);--accent:#ffd08f}
+:root[data-scene=ocean]{--sky:light-dark(#9adcf0,#10294d);--low:light-dark(#e2f6f3,#2b5a80);--ink:light-dark(#0b2f4a,#eaf7ff);--sun:light-dark(#fff3bd,#23477a);--far:light-dark(#5cb8cc,#27607f);--mid:light-dark(#2387a8,#184764);--land:light-dark(#0b4468,#0a2740);--accent:#ffd98a}
+:root[data-scene=blossom]{--sky:light-dark(#ffc4d3,#3d1b3b);--low:light-dark(#ffe9e4,#80466a);--ink:light-dark(#571638,#ffeaf1);--sun:light-dark(#fff6ee,#5b2d55);--far:light-dark(#ee9db6,#7b4668);--mid:light-dark(#c75f86,#5a2c4d);--land:light-dark(#6e1f45,#35152e);--poppy:#ffb3c9;--accent:#ffc7d8}
+:root[data-scene=lavender]{--sky:light-dark(#cdbcf5,#251c4a);--low:light-dark(#f4e4fa,#5c4691);--ink:light-dark(#2f1a5c,#f2eaff);--sun:light-dark(#fff4cf,#40327a);--far:light-dark(#a78fdc,#57468a);--mid:light-dark(#7a5cbd,#3d2f6c);--land:light-dark(#3b2670,#1f1740);--poppy:#c9a7ff;--accent:#e3cfff}
+:root[data-scene=night]{--sky:#0d1438;--low:#33407c;--ink:#fdf3d7;--sun:#26316a;--far:#3a4a86;--mid:#232f63;--land:#0e1534;--poppy:#f2e3a4;--accent:#f6e3a1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+h1{font:500 clamp(34px,7vw,52px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sky{flex:1 0 auto;min-height:56%;background:linear-gradient(var(--sky),var(--low));display:flex;flex-direction:column;position:relative}
+.words{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:36px 20px 20px;position:relative;z-index:1}
+.words h1{max-width:17em;min-height:2.2em;display:grid;place-items:center}
+.words p{font-weight:700}
+.sun{position:absolute;left:50%;bottom:20px;width:min(440px,88vw);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%)}
+.hills{display:block;width:100%;height:clamp(120px,22vh,210px);position:relative;z-index:1;margin-bottom:-1px}
+</style>
+<header class="sky">
+  <svg id="stars" aria-hidden="true"></svg>
+  <div class="sun"></div>
+  <div class="words" aria-live="polite">
+    <p id="date"></p>
+    <h1 id="say"></h1>
+  </div>
+  <svg class="hills" viewBox="0 0 1200 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="var(--far)" d="M0 90C180 20 330 40 520 95S900 30 1200 80V210H0Z"/>
+    <path fill="var(--mid)" d="M0 150C200 70 420 160 640 125S1000 70 1200 140V210H0Z"/>
+    <path fill="var(--land)" d="M0 180C260 130 480 200 700 172S1040 150 1200 178V210H0Z"/>
+    <g id="flowers"></g>
+  </svg>
+</header>
+<style>
+main{background:var(--land);color:#fff6e6;padding:20px 20px 36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+main h2{font:700 17px/1.4 Nunito,system-ui,sans-serif;color:var(--accent)}
+#ask{font-size:clamp(20px,3.4vw,24px);line-height:1.45;max-width:30em;min-height:4.4em;text-wrap:pretty}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+button{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid var(--edge,var(--accent));background:none;color:#fff6e6;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent);color:#1c1a2e}
+#shuffle{background:var(--accent);color:#1c1a2e}
+fieldset{border:0;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px}
+legend{font-weight:700;color:var(--accent);padding:0;margin:0 auto 8px}
+fieldset button,.own{font:600 14px Nunito,system-ui,sans-serif;border:0;border-radius:14px;padding:8px 6px;width:82px;display:grid;justify-items:center;gap:6px;cursor:pointer;background:none;color:#fff6e6}
+fieldset i{width:46px;height:46px;border-radius:50%;border:3px solid #fff6e6}
+[aria-pressed=true]{background:#ffffff2b!important;color:#fff6e6!important}
+fieldset button:hover:not([aria-pressed=true]),.own:hover{background:#ffffff17!important;color:#fff6e6!important}
+.own input{width:46px;height:46px;border:3px solid #fff6e6;border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+.own input::-webkit-color-swatch-wrapper{padding:0}.own input::-webkit-color-swatch{border:0}
+.own input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#photo i{background:#ffffff22 center/cover;display:grid;place-items:center;font:700 26px/1 Nunito,sans-serif}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}[hidden]{display:none!important}
+#note:empty{display:none}
+:root[data-scene=photo]{--ink:#fff;--land:#1b2a30}
+[data-scene=photo] .sky{min-height:68%;background-color:#1b2a30;background-size:cover;background-position:center}
+[data-scene=photo] .sun,[data-scene=photo] .hills{display:none}
+[data-scene=photo] .words{justify-content:flex-end;gap:4px;padding-top:42vh;background:linear-gradient(transparent 35%,#0b1417a8 68%,#1b2a30);text-shadow:0 1px 10px #000a}
+.words{color:var(--say,var(--ink))}
+#ask{color:var(--ask,#fff6e6)}main h2{color:var(--ask,var(--accent))}nav button{color:var(--ask,#fff6e6)}
+#reset{background:var(--accent);color:#1c1a2e}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#entry{width:100%;max-width:620px;display:grid;gap:12px;margin-bottom:14px}
+#text{width:100%;min-height:170px;padding:14px 16px;border:2px solid var(--edge,var(--accent));border-radius:18px;background:#fffaf0;color:#2b1a22;font:18px/1.6 Nunito,system-ui,sans-serif;resize:vertical;field-sizing:content}
+#text::placeholder{color:#75646b}
+#text:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#status{min-height:1.55em;font-size:15px}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.pics:empty{display:none}
+.pics button{padding:0;border-radius:12px;overflow:hidden;width:104px;height:132px;background:#fff}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+#fav[aria-pressed=true]{background:var(--accent)!important;color:#1c1a2e!important}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--land);color:#fff6e6}
+dialog::backdrop{background:var(--land)}
+.top{position:sticky;top:0;z-index:2;background:var(--land);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
+.top h2{font:500 28px/1.2 Fraunces,Georgia,serif}
+.inside{max-width:680px;margin:0 auto;padding:4px 20px 48px;display:grid;gap:18px}
+.inside h3{font:500 23px/1.3 Fraunces,Georgia,serif;color:var(--accent);margin:14px 0 0}
+.card{background:#fffaf0;color:#2b1a22;border-radius:18px;padding:18px;display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
+.card h4{font:500 21px/1.3 Fraunces,Georgia,serif;margin:0}
+.card .day{font-weight:700;font-size:15px}.card .q{color:#66515a}.card .t{white-space:pre-wrap}
+.card .pics{justify-content:flex-start}.card button{color:#2b1a22;border-color:#8a6a75}
+.card button:focus-visible{outline-color:#2b1a22}
+#year{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;border-radius:23px;padding:0 16px;border:2px solid var(--accent);background:var(--land);color:#fff6e6}
+#big{display:block;max-width:100%;margin:0 auto;border-radius:8px}
+.empty{text-align:center;padding:30px 0}
+.small{font-size:15px;text-align:center}
+#stars{display:none}[data-scene=night] #stars{display:block}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+</style>
+<main>
+  <h2>Write about it in your journal</h2>
+  <p id="ask" aria-live="polite"></p>
+  <button id="fav" aria-pressed="false">♡ Add to favorites</button>
+  <div id="entry">
+    <textarea id="text" aria-label="Your journal entry" placeholder="Write here, or scan a page from your paper journal."></textarea>
+    <div class="row"><button id="scan">Scan my page</button><button id="add">Add a picture</button></div>
+    <p id="status" role="status"></p>
+    <div id="pics" class="pics"></div>
+  </div>
+  <div class="row"><button id="look">Look back</button><button id="favs">Favorites</button></div>
+  <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-label="Take a photo of your page">
+  <input type="file" id="addfile" accept="image/*" multiple hidden aria-label="Choose pictures">
+  <button id="shuffle">Shuffle prompt</button>
+  <nav aria-label="Browse days">
+    <button id="prev">Day before</button>
+    <button id="today">Today</button>
+    <button id="next">Day after</button>
+  </nav>
+  <fieldset id="scenes">
+    <legend>Background</legend>
+    <label class="own" id="ownbox"><input type="color" id="own" value="#f4a6a0">My color</label>
+    <button id="photo" data-s="photo"><i>+</i>My photo</button>
+  </fieldset>
+  <input type="file" id="file" accept="image/*" hidden aria-label="Choose a photo">
+  <div id="tools" hidden><button id="swap">Change photo</button><button id="drop">Remove photo</button></div>
+  <p id="note" role="status"></p>
+  <fieldset id="tints">
+    <legend>Colors</legend>
+    <label class="own"><input type="color" id="edge">Button borders</label>
+    <label class="own"><input type="color" id="say-color">Affirmation text</label>
+    <label class="own"><input type="color" id="ask-color">Prompt text</label>
+  </fieldset>
+  <button id="reset" hidden>Reset colors</button>
+</main>
+<dialog id="book" aria-labelledby="booktitle">
+  <div class="top"><h2 id="booktitle"></h2><button data-close>Close</button></div>
+  <div class="inside">
+    <div class="row" id="yearrow"><label>Year <select id="year"></select></label></div>
+    <div id="list" class="inside" style="padding:0;width:100%"></div>
+    <div id="safe" class="inside" style="padding:0">
+      <h3>Keep it safe</h3>
+      <p>Everything is saved only on this device. Save a backup now and then, and keep it somewhere else.</p>
+      <div class="row"><button id="backup">Save a backup</button><button id="restore">Restore a backup</button></div>
+      <p id="safenote" class="small" role="status"></p>
+      <input type="file" id="restorefile" hidden aria-label="Choose a backup file">
+    </div>
+  </div>
+</dialog>
+<dialog id="viewer" aria-label="Journal picture">
+  <div class="top"><button id="removepic">Remove picture</button><button data-close>Close</button></div>
+  <div class="inside"><img id="big" alt="Journal page"></div>
+</dialog>
+<script>
+{
+// To add a day, add a line: ["affirmation", "journal prompt"]
+const days=[
+["I am allowed to take up space.","Where in your life would you like to speak up or be seen a little more?"],
+["I notice small good things.","List five small things from the last day that made you smile. Pick one and describe it."],
+["I am stronger than I realize.","Write about a hard moment you got through. What helped you keep going?"],
+["Rest is something I deserve.","What does real rest look like for you? How could you make room for some this week?"],
+["I am proud of how far I've come.","What would you from ten years ago be amazed to see in your life today?"],
+["I can begin again at any moment.","What would you like a fresh start with? What is the smallest first step?"],
+["My kindness makes a difference.","Remember a time you helped someone. How did it feel, for them and for you?"],
+["I trust my own judgment.","Write about a decision you made that turned out to be right for you."],
+["I am enough, exactly as I am.","Name three things you like about yourself that have nothing to do with getting things done."],
+["I make room for joy.","What activity makes you lose track of time? When could you do it next?"],
+["I can let go of what I can't control.","What are you carrying that isn't yours to fix? Write it down, then write what you'd rather hold."],
+["I am still learning and growing.","What is something you've learned recently, about the world or about yourself?"],
+["My voice matters.","What is something you believe strongly? Write it as if everyone were listening."],
+["I speak to myself with kindness.","What would you tell a good friend who had your week? Now write it to yourself."],
+["I welcome calm into my day.","Describe the most peaceful place you've ever been, using all five senses."],
+["I am worthy of love and care.","Who makes you feel cared for? What do they do that means the most?"],
+["Progress matters more than perfection.","What is something you've been putting off until it's perfect? What would good enough look like?"],
+["I bring something no one else can.","What do people often come to you for? What does that say about you?"],
+["I am grateful for my body.","Write a thank-you note to your body for something it lets you do."],
+["I choose what I give my energy to.","What gives you energy, and what drains it? What is one thing you could trade?"],
+["I am allowed to change my mind.","What did you once feel sure about that you see differently now?"],
+["Good things are ahead of me.","What are you looking forward to? Describe how you hope it goes."],
+["I can do hard things.","What feels hard right now? List what you already have that can help."],
+["My home holds good memories.","Pick one object in your home and write the story behind it."],
+["I am a good friend.","Write about a friendship that shaped you. What have you given each other?"],
+["I set boundaries with love.","Where could you say no a little more often? Write the exact words you might use."],
+["I am creative.","What do you enjoy making, whether it's food, a garden, a plan or a story? What would you try next?"],
+["I forgive myself for not being perfect.","What mistake are you ready to stop carrying? What did it teach you?"],
+["I am present in this moment.","Look around you right now. Write down everything you see, hear and feel."],
+["Laughter lives in my life.","What is the hardest you've ever laughed? Tell the whole story."],
+["I celebrate my small wins.","What went well this week, even a tiny bit? Why did it go well?"],
+["I honor what I need.","What do you need more of right now? Who or what could help you get it?"],
+["I am brave.","Write about a time you were nervous and did it anyway."],
+["My past has made me wise.","What advice would you give yourself at twenty?"],
+["I find beauty in ordinary days.","Describe an ordinary part of your routine as though it were a scene in a film."],
+["I am open to new things.","What is something you've always been curious to try? What's stopping you?"],
+["I am surrounded by things to be thankful for.","Choose one person, one place and one thing you're thankful for, and say why."],
+["I move at my own pace.","Where do you feel rushed? What would it look like to slow down there?"],
+["I let myself dream.","If you had a free month and no worries, how would you spend it?"],
+["I am a calming presence.","When have you helped someone feel safe or steady? How did you do it?"],
+["My feelings are worth listening to.","How are you really feeling today? Write without stopping for five minutes."],
+["I carry the love of the people around me.","Write about a kind thing someone once said that you've never forgotten."],
+["I can ask for help.","What could someone take off your plate this week? How would you ask?"],
+["I am more than my to-do list.","Describe yourself without mentioning any jobs, chores or roles."],
+["Today holds something good.","What is one good thing you can make happen before the day ends?"],
+["I trust the timing of my life.","Write about something that worked out better because it took a while."],
+["I nourish myself.","What meal feels like comfort to you? Write about where that feeling comes from."],
+["I am resilient.","What is a setback that led you somewhere better?"],
+["Music lifts me.","What song takes you straight back to a moment? Describe that moment."],
+["I live by what matters to me.","Name your three most important values. Where did each one show up lately?"],
+["I am worth the time I spend on myself.","Plan a perfect afternoon just for you, hour by hour."],
+["I see the good in others.","Think of someone you saw recently. What do you admire about them?"],
+["Nature steadies me.","What is your favorite season? Write about a memory that belongs to it."],
+["I am free to be playful.","What did you love doing as a child? How could you bring a bit of it back?"],
+["I handle one thing at a time.","What is on your mind? List it all, then circle the one thing that matters today."],
+["My story is worth telling.","Write about a day you would happily live again."],
+["I am becoming who I want to be.","Describe yourself a year from now. What is different, and what is the same?"],
+["I give without losing myself.","How do you take care of others? How can you take care of yourself the same way?"],
+["I have traditions worth keeping.","Which tradition means the most to you? What makes it special?"],
+["I end the day with a gentle heart.","What can you set down tonight? What do you want to carry into tomorrow?"],
+["I greet this day with an open mind.","What would make today feel worthwhile? Keep it simple."],
+["I am at home in myself.","When do you feel most like yourself? Who are you with, and what are you doing?"],
+["I can be both soft and strong.","Write about a time being gentle took real strength."],
+["I trust myself to figure it out.","What problem did you once solve in your own clever way?"],
+["I have so much to offer.","What skill of yours do you take for granted? Who has benefited from it?"],
+["I choose peace over worry.","Write down one worry. What is the most likely way it turns out?"],
+["I am allowed to say what I need.","What have you been hoping someone would notice? How could you tell them?"],
+["Every day teaches me something.","What did yesterday teach you?"],
+["I am patient with myself.","What is taking longer than you'd like? What progress can you already see?"],
+["I deserve good things.","What is something nice you've been putting off giving yourself?"],
+["My curiosity keeps me young.","What question would you love to know the answer to? Why that one?"],
+["I bring warmth into a room.","How do you make people feel welcome? Who taught you that?"],
+["I am grateful for this morning.","Describe your ideal morning from the moment you wake up."],
+["I let go of comparison.","What do you have that you once wished for?"],
+["I am a work of art in progress.","If your life were a painting, what colors would be in it right now?"],
+["I listen to my heart.","What has your heart been trying to tell you lately?"],
+["I am allowed to be happy.","What does happiness feel like in your body? When did you last feel it?"],
+["I meet challenges with a clear head.","What helps you calm down when things get stressful? Make a list to keep."],
+["I am thoughtful.","What is the most thoughtful gift you've ever given? How did you think of it?"],
+["My hands have done good work.","What have your hands made, mended or cared for that you're proud of?"],
+["I welcome a little adventure.","Write about a trip that surprised you."],
+["I have earned my confidence.","What do you do well now that once felt impossible?"],
+["I am gentle with my heart.","What helps you feel better on a heavy day?"],
+["I choose to see possibility.","Finish this sentence ten ways: wouldn't it be nice if..."],
+["I am dependable.","Who counts on you? What do you like about being someone people can trust?"],
+["I can enjoy my own company.","What is your favorite thing to do alone?"],
+["I give myself credit.","Write yourself a short award speech for something you did this month."],
+["The simple life can be a rich one.","Which simple pleasures would you never want to give up?"],
+["I am full of good ideas.","What idea keeps coming back to you? What would it take to try it?"],
+["I belong.","Where have you felt a true sense of belonging? What made it feel that way?"],
+["I can hold hope and patience together.","What are you waiting for? How can you enjoy the waiting?"],
+["I appreciate how I've been shaped.","Which place you've lived has shaped you most? How?"],
+["I am a safe place for my own thoughts.","Write about something you've been thinking but haven't said out loud."],
+["I put care into what I do.","What do you do with extra care, even when nobody notices?"],
+["I am allowed to outgrow things.","What habit or belief no longer fits you? What would you like in its place?"],
+["I make the world a bit brighter.","How did you brighten someone's day recently, or how could you tomorrow?"],
+["I breathe, and I begin.","Take three slow breaths. What is the first thing that comes to mind?"],
+["I am generous.","What is something you love to share with others?"],
+["I keep promises to myself.","What is one small promise you can make to yourself this week and keep?"],
+["I am wiser than I was yesterday.","What is the best advice you've ever received? Have you followed it?"],
+["I have a great sense of humor.","What always makes you laugh, no matter how many times you've seen or heard it?"],
+["I choose words that build me up.","What word do you want to guide you this month? Why that one?"],
+["I find comfort in small rituals.","Describe a small ritual that makes your day better."],
+["I am capable of wonderful things.","What would you try if you knew it would go well?"],
+["I respect my limits.","What are the early signs that you're doing too much? What helps?"],
+["I treasure my memories.","Write about a photograph you love. What was happening just outside the frame?"],
+["I am interesting.","What are five things about you that would surprise a new friend?"],
+["I am led by love.","What does love look like in everyday actions?"],
+["I am allowed to do less.","What could you skip this week that nobody would miss?"],
+["I look for the lesson, not the blame.","Think of something that didn't go to plan. What would you do the same again?"],
+["My taste is my own.","Describe your style, at home or in what you wear. Where does it come from?"],
+["I am excited to see what's next.","List ten things you'd still love to see, do or learn."],
+["I savor good food and good company.","Who would be at your dream dinner table, and what would you serve?"],
+["I can find quiet anywhere.","Where do you go, in real life or in your mind, when you need quiet?"],
+["I am a careful listener.","What is something important someone told you recently? What did you hear beneath the words?"],
+["I stand by my values.","When did you do the right thing even though it was hard?"],
+["I am thankful for my teachers.","Who taught you something you still use today? Write them a few lines."],
+["I trust that my effort counts.","What have you been working at quietly? Who might notice in time?"],
+["I let beauty in.","What is the most beautiful thing you've seen this week?"],
+["I am allowed to be a beginner.","When were you last new at something? What was fun about it?"],
+["I am steady in changing times.","What has stayed the same about you through every change?"],
+["I choose people who lift me up.","Who leaves you feeling lighter after you talk? What do they do?"],
+["I welcome compliments.","What is a compliment you've never forgotten? Do you believe it?"],
+["I am the author of my days.","If this season of your life were a chapter, what would its title be?"],
+["I carry sunshine with me.","Write about the best summer you remember."],
+["I am courageous in small ways.","What small brave thing could you do this week?"],
+["I am allowed to feel proud.","Which achievement of yours deserves more celebration than it got?"],
+["I can turn a day around.","What are three things that reliably lift your mood?"],
+["I am connected to those who came before me.","What have you learned or inherited from an older person in your life?"],
+["I notice how far kindness travels.","Write about a stranger's kindness that stayed with you."],
+["I am good at making things cozy.","Describe the coziest evening you can imagine."],
+["I give my dreams my attention.","What is a dream you set aside? Does any part of it still call to you?"],
+["I trust my first steps.","What is one thing you could start in the next ten minutes?"],
+["I am free of other people's expectations.","What do you do because you should? What would you do because you want to?"],
+["I keep my heart open.","What is something you've come to love that you didn't expect to?"],
+["I am rich in experience.","What are three moments that made you who you are?"],
+["I make time for what I love.","Look at your last week. Where did the good time go?"],
+["I am allowed to be still.","Sit quietly for two minutes. Then write about what you noticed."],
+["I have a gift for caring.","How do you show people you love them? How do you like to be shown?"],
+["I see myself clearly and kindly.","How would someone who loves you describe you?"],
+["I am more adaptable than I think.","What change turned out better than you feared?"],
+["Books and stories enrich me.","Which book, film or story has stayed with you? What did it give you?"],
+["I leave room for surprise.","What is the best surprise you've ever had?"],
+["I am at peace with unfinished things.","What can stay unfinished for now, and why is that all right?"],
+["I nurture what I want to grow.","What in your life needs a little watering right now?"],
+["I am a source of comfort.","What do you say or do when someone you love is sad? Do you do it for yourself too?"],
+["I choose to begin with thanks.","Write about something you use every day and would miss if it were gone."],
+["I am true to myself.","When did you last choose what was right for you over what was easy?"],
+["I am allowed to ask for more.","What would you like more of in your days? What would you like less of?"],
+["I have something to teach.","What is one lesson from your life you'd want to pass on?"],
+["I am lighter when I let go.","What could you clear out this week, from a drawer, a schedule or your mind?"],
+["I look after my peace.","What disturbs your peace most often? What is one way to protect it?"],
+["I am moved by little wonders.","What did you find magical as a child? What feels magical now?"],
+["I can be proud and still be growing.","What are you good at that you'd like to be even better at?"],
+["I am a friend to myself.","How could you be a better friend to yourself this week?"],
+["I live with intention.","How do you want to feel at the end of this week? What would help you get there?"],
+["I am remembered with love.","What do you hope people say when they tell stories about you?"],
+["I welcome the season I'm in.","What is good about this exact time in your life?"],
+["I hold on to hope.","What gives you hope? Write down everything that comes to mind."],
+["I love the life I am building.","What part of your life would you choose all over again?"],
+["I wake up with something to give.","What can you offer the world today, even something tiny?"],
+["I am the calm in my own storm.","What does calm sound like, look like and smell like to you?"],
+["I am allowed to change.","How are you different from who you were five years ago? Which change do you like best?"],
+["I trust my intuition.","When did a gut feeling turn out to be right?"],
+["I am good company.","If you met yourself at a party, what would you enjoy about the conversation?"],
+["I have survived every hard day so far.","What got you through your last hard day?"],
+["I choose progress today.","What would moving one inch forward look like today?"],
+["I am thankful for clean water and warm light.","Which everyday comforts would your great-grandparents marvel at?"],
+["I can say no and still be kind.","What did you last say yes to that you wish you hadn't? What would you say now?"],
+["I deserve a slow morning.","What would you do with an extra hour every morning?"],
+["I let my light show.","What talent do you tend to hide? Why not show it?"],
+["I am fair to myself.","What do you judge yourself for that you'd easily forgive in someone else?"],
+["I create my own luck.","Write about a lucky moment. What part did you play in it?"],
+["I am grounded.","What keeps your feet on the ground when life gets busy?"],
+["I enjoy the journey.","What part of a current project or goal do you actually enjoy?"],
+["My presence is a gift.","When has simply being there been enough for someone?"],
+["I am allowed to dream big.","What is your boldest wish? Write it without any buts."],
+["I take care of future me.","What could you do today that you'd thank yourself for next week?"],
+["I am a lifelong student.","If you could take any class, what would it be? What draws you to it?"],
+["I look at myself with love.","What do you like about your face, your hands or your smile?"],
+["I am patient with others.","Who tests your patience? What might their day be like?"],
+["I find my own rhythm.","What time of day are you at your best? How do you use it?"],
+["I am allowed to celebrate for no reason.","Invent a holiday. What is it for, and how do people celebrate?"],
+["I let good moments last.","Describe a recent good moment in slow motion."],
+["I am honest with myself.","What truth have you been stepping around? What would it feel like to face it?"],
+["I am surrounded by possibility.","What door is open to you right now that wasn't a year ago?"],
+["I have the right to rest.","What makes it hard for you to rest? What would make it easier?"],
+["I appreciate my senses.","What are your favorite smell, sound, taste, texture and sight?"],
+["I turn worry into action.","What is one worry you can do something about? What is the first step?"],
+["I am a keeper of stories.","What family story deserves to be written down? Start it here."],
+["I am more than enough for today.","What would enough look like today? Define it for yourself."],
+["I love with my whole heart.","Who or what do you love most fiercely?"],
+["I can be uncertain and still move forward.","What are you unsure about? What do you know for certain?"],
+["I am worthy without earning it.","When do you feel valued just for being you?"],
+["I choose thoughts that help me.","Which thought keeps looping lately? Write a kinder version of it."],
+["I bloom in my own time.","What are you a late bloomer at, and proud of it?"],
+["I respect my own time.","What takes more of your time than it deserves?"],
+["I can learn from anyone.","What has a child or a younger person taught you?"],
+["I am at ease with silence.","How do you feel in silence? What comes up when it's quiet?"],
+["I am a good judge of what I need.","What did you need today that you gave yourself?"],
+["I make beautiful things out of what I have.","When did you make something great out of very little?"],
+["I am brave enough to be seen.","What part of yourself would you like people to know better?"],
+["I return to what matters.","What have you drifted from that you'd like to come back to?"],
+["I am hopeful about people.","Write about someone who restored your faith in others."],
+["I welcome today as it is.","What is today really like so far? Describe it without judging it."],
+["I have a strong foundation.","What are the four things your life rests on?"],
+["I am quick to notice beauty.","Look out of the nearest window. What is lovely out there?"],
+["I let myself be helped.","Who has shown up for you? How did it feel to let them?"],
+["I give my best, and my best changes.","What does your best look like on a low day? On a great day?"],
+["I have wonderful taste in friends.","Pick three friends and describe each in one sentence."],
+["I am allowed to take the scenic route.","When did a detour turn into something good?"],
+["My mind is a garden.","What thoughts would you like to plant? Which would you like to weed out?"],
+["I am a problem solver.","What small annoyance at home could you fix this week?"],
+["I hold my head high.","When have you walked into a room feeling great? What made the difference?"],
+["I have time for what matters.","What would you do today if you did only three things?"],
+["I am proud of my roots.","What do you love about where you come from?"],
+["I am free to start small.","What big thing could you do a tiny version of today?"],
+["I am loved more than I know.","What quiet signs of love have you noticed lately?"],
+["I bring order where I need it.","Which corner of your home feels best to you? Why?"],
+["I choose courage over comfort.","When did stepping out of your comfort zone pay off?"],
+["I am good at beginnings.","Write the first paragraph of a story about someone like you."],
+["I am good at endings, too.","What have you finished that felt satisfying? Describe the last moment."],
+["I am allowed to have favorites.","List your favorite color, word, place, meal and day. Explain one."],
+["I greet myself like an old friend.","What would you and your younger self talk about over tea?"],
+["I can be happy for others.","Whose good news made you happy recently? Why?"],
+["I pay attention to my life.","What did you notice today that you usually miss?"],
+["I let myself be surprised by joy.","When did joy last sneak up on you?"],
+["I respect the work I do.","What work of yours goes unseen? Describe it with pride."],
+["I carry myself with grace.","When did you handle something awkward or difficult well?"],
+["I am allowed to feel what I feel.","Name three feelings from today. Where did each one come from?"],
+["I trust in fresh starts.","What does a fresh start look like for you: a clean desk, a new notebook, a long walk?"],
+["I am a bright spot for someone.","Who smiles when they see you? What do you bring out in each other?"],
+["I value my own opinion.","What popular thing do you simply not enjoy? What do you love instead?"],
+["I have weathered storms.","What did a difficult season teach you about yourself?"],
+["I am building something good.","What are you slowly building: a home, a skill, a family, a life?"],
+["I find strength in stillness.","Where in your home could you sit quietly for ten minutes? What would you think about?"],
+["I am allowed to be proud of ordinary things.","What everyday task do you do really well?"],
+["I embrace my quirks.","What odd little habit of yours is actually charming?"],
+["I see beauty in getting older.","What gets better with age?"],
+["I am thankful for second chances.","When did you give or get a second chance? What came of it?"],
+["I follow what lights me up.","What topic could you talk about for an hour?"],
+["I can enjoy today without fixing it.","What are you happy to leave exactly as it is?"],
+["I am a good neighbor.","What makes a community feel like home to you?"],
+["I trust my hands and my heart.","What do you know how to do without thinking?"],
+["I am clear about what I want.","What do you want? Write the question ten times, with ten different answers."],
+["I give thanks for the people who feed my soul.","Who do you always feel better after seeing?"],
+["I am open to receiving.","How do you react when someone does something nice for you?"],
+["I lead by example.","What would you like people to learn from watching you?"],
+["I love my own laugh.","What silly thing made you laugh recently?"],
+["I can find something to like in any season.","What do you like best about the weather today?"],
+["I am a gatherer of good moments.","Start a list of the ten best moments of this year so far."],
+["I trust myself with my own dreams.","What dream have you kept quiet about? Tell your journal."],
+["I am kinder to myself each day.","What is one kind thing you can say to the mirror today?"],
+["I choose depth over hurry.","What would you like to spend more time on, slowly and properly?"],
+["I am comfortable being different.","How are you different from most people you know? What does that give you?"],
+["I am allowed to rewrite the rules.","Which rule do you follow that nobody actually made?"],
+["I am tuned in to the present.","What is the best thing about right now?"],
+["I treat my body as a friend.","What does your body need today: movement, stretching, sleep or fresh air?"],
+["I bring my whole self with me.","Where do you hold back? What would it be like not to?"],
+["I am a person of many chapters.","Which chapter of your life would make the best film? Who would star in it?"],
+["I speak with honesty and care.","What honest thing would you like to say, and how could you say it kindly?"],
+["I have room to grow and room to rest.","Where are you growing? Where do you need a pause?"],
+["I am inspired.","Who inspires you? Which of their qualities do you already have?"],
+["I let go of yesterday.","What from yesterday can you leave there?"],
+["I am allowed to need people.","Who do you miss? What would you tell them about your week?"],
+["I can make any place feel like home.","What three things make a place feel like yours?"],
+["I am capable of deep focus.","What absorbs you completely? What does that feel like?"],
+["I am a careful keeper of my energy.","What would a day built around your energy look like?"],
+["I deserve honesty and respect.","What does respect look like to you in everyday life?"],
+["I trust the quiet voice inside me.","If your inner voice wrote you a short letter today, what would it say?"],
+["I look back with tenderness.","Write to yourself at age ten. What would you want that child to know?"],
+["I look forward with trust.","Write to yourself ten years from now. What do you hope to hear back?"],
+["I am a maker of traditions.","What new tradition would you like to start?"],
+["I am playful with my plans.","Plan a day where every choice is made just for fun."],
+["I celebrate other people's gifts.","Which friend's talent do you admire? Have you told them?"],
+["I am allowed to be quiet.","What do people miss about you when you're quiet?"],
+["I choose the good that is in reach.","What good thing could you do in the next hour?"],
+["I keep growing toward the light.","What makes you feel alive and awake?"],
+["I am thankful for a mind that wonders.","What did you wonder about today?"],
+["I am strong enough to be gentle.","Who is the gentlest person you know? What have you learned from them?"],
+["I am allowed to keep some things to myself.","What little private joy belongs only to you?"],
+["I am in charge of my attention.","What deserves more of your attention? What deserves less?"],
+["I can find my way.","Write about a time you got lost, on a map or in life, and found your way."],
+["I am blessed with memories that glow.","Describe a holiday memory that still feels warm."],
+["I take pride in my home.","What do you love most about the place you live?"],
+["I have a voice worth writing down.","Write about your day exactly the way you'd tell it out loud."],
+["I am at my best when I am myself.","When do you catch yourself pretending? What would the real you do?"],
+["I am light on my feet.","What song makes you want to dance? When did you last dance to it?"],
+["I welcome new friends.","How did you meet one of your closest friends?"],
+["I let nature teach me.","What could a tree, a river or a bird teach you this week?"],
+["I am worthy of my own forgiveness.","What would it mean to fully let yourself off the hook for something small?"],
+["I choose to be curious instead of critical.","What recently annoyed you? Get curious: what could be behind it?"],
+["I am generous with my praise.","Who deserves a compliment from you? Write it here first."],
+["I am a good steward of my days.","How would you spend today if it were a gift from someone who loves you?"],
+["I am allowed to laugh at myself.","What embarrassing moment is funny to you now?"],
+["I am brave in conversation.","What question would you love to ask someone you care about?"],
+["I am settled in my own skin.","What are you wearing when you feel most comfortable and most you?"],
+["I have come through change before.","What big change did you handle better than expected?"],
+["I look for the helpers.","Who quietly makes your week easier? How could you thank them?"],
+["I nurture my creativity.","What would you make with a free afternoon and all the supplies you wanted?"],
+["I am clear, calm and capable.","Which of those three words fits you best today? Which would you like more of?"],
+["I taste my life fully.","Describe the best thing you ate recently in delicious detail."],
+["I believe in my own goodness.","What good thing have you done that nobody knows about?"],
+["I am learning to trust the process.","What is still unfolding in your life? What do you hope it becomes?"],
+["I give myself room to breathe.","Where could you add ten empty minutes to your day?"],
+["I am a loving part of my family.","What do you bring to your family, whether given or chosen?"],
+["I am allowed to say this is hard.","What is hard at the moment? What would make it one bit easier?"],
+["I am patient with the seasons of life.","If your life were a season right now, which would it be? Why?"],
+["I bring good energy with me.","What mood would you like to bring into your next conversation?"],
+["I love a good question.","Write three questions you'd like to be asked. Answer one."],
+["I am grateful for the road behind me.","Which decision from your past are you most thankful for?"],
+["I am ready for good news.","What good news would you love to get this week?"],
+["I choose gentleness today.","How could you be ten percent gentler with yourself today?"],
+["I am a treasure to those who know me.","What do you think your closest friend would say is your best quality?"],
+["I am allowed to take breaks.","What does a truly good break look like for you?"],
+["I am skilled at making do.","What is your cleverest homemade fix or shortcut?"],
+["I honor my own history.","Which object from your past would you never give away?"],
+["I trust that small steps add up.","What small habit has made a real difference in your life?"],
+["I keep my sense of wonder.","What fact about the world still amazes you?"],
+["I am present with the people I love.","When did you last have someone's full attention? When did you last give yours?"],
+["I let joy be simple.","What cost nothing and made you happy?"],
+["I can be proud and humble at once.","What success of yours was a team effort? Who was on the team?"],
+["I am a safe harbor.","Who comes to you when things go wrong? What do you give them?"],
+["I choose my own definition of success.","What does a successful life mean to you, in your own words?"],
+["I am free to wander.","If you could wander any city or trail tomorrow, where would you go?"],
+["I am awake to my blessings.","Count ten blessings without lifting your pen."],
+["I speak up for myself.","When did you stand up for yourself? How did it feel afterward?"],
+["I am tender with my hopes.","What hope are you protecting right now?"],
+["I find meaning in what I do.","Which part of your day feels most meaningful?"],
+["I am allowed to enjoy the moment.","What pulls you out of good moments? How could you stay in them longer?"],
+["I am made of many good things.","List ten words that describe you at your best."],
+["I am willing to try again.","What didn't work the first time but is worth another go?"],
+["I am a story still being written.","What would you like the next page to say?"],
+["I trust myself around change.","What change would you welcome right now?"],
+["I feel at home in nature.","Describe a walk you'd love to take right now, step by step."],
+["I am a warm memory in someone's life.","Whose childhood or youth did you make brighter?"],
+["I make peace with my pace.","What are you doing at just the right speed?"],
+["I choose what stays and what goes.","What are you keeping in your life on purpose?"],
+["I am moved by music, art and words.","What piece of art has touched you? What did it stir up?"],
+["I am allowed to ask why.","What have you always done a certain way? Why?"],
+["I am grateful for good conversation.","What was the best conversation you had this month?"],
+["I am strong in the places I have mended.","What part of you is stronger because of what you've been through?"],
+["I end things with kindness.","How do you like to say goodbye?"],
+["I am a believer in better days.","What does a better day look like? Which piece of it can you have today?"],
+["I am full of life.","When did you last feel full of energy? What were you doing?"],
+["I trust the love I have given.","How has your love changed someone's life?"],
+["I am allowed to treat myself.","What small treat would make this week feel special?"],
+["I appreciate my own hard work.","What did you work hard at this week? Thank yourself in writing."],
+["I am at peace with my choices.","Which choice would you make again without a second thought?"],
+["I am a collector of kind words.","Write down the kindest words you've heard this month."],
+["I choose hope on purpose.","What is one hopeful thing happening in the world or near you?"],
+["I can hold my own hand.","What comforting words do you most like to hear? Say them to yourself here."],
+["I am comfortable with not knowing.","What mystery are you happy to leave unsolved?"],
+["I am building days I enjoy.","What would you add to an ordinary Tuesday to make it better?"],
+["I am allowed to be silly.","Write the silliest thing you can think of, then a sillier one."],
+["I am proud of my heart.","When did your heart lead you well?"],
+["I let my home hug me.","What sound, light or smell makes you feel you're home?"],
+["I am steady, and I am loved.","What makes you feel steady? Who makes you feel loved?"],
+["I notice what is going right.","List everything that's going right, however small."],
+["I give myself permission to pause.","If you paused right now, what would you want to think about?"],
+["I am thankful for my own company.","What would a perfect solo day trip look like?"],
+["I carry wisdom worth sharing.","What three pieces of advice would you put in a time capsule?"],
+["I am friends with the unknown.","What unexpected thing turned out to be a gift?"],
+["I love how much there is to love.","List twenty things you love, as fast as you can."],
+["I close this chapter with gratitude.","What are you thankful for from the past month?"],
+["I am ready for a brand new day.","What would you like tomorrow to feel like? What can you do tonight to help?"]
+];
+const $=i=>document.getElementById(i);
+let back=0,seen,pick=-1,deck=[],opened=null,cur=null;
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const nice=(s,o={weekday:"long",month:"long",day:"numeric"})=>new Date(s+"T12:00").toLocaleDateString("en-US",o);
+// ---- Journal entries: kept in this browser's own database, never uploaded ----
+let entries=new Map(),db=null,timer=0,busy=0;
+const wrap=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const openDb=async()=>{
+  const q=indexedDB.open("journal",1);
+  q.onupgradeneeded=()=>q.result.createObjectStore("entries",{keyPath:"id"});
+  db=await wrap(q);
+};
+const load=async()=>{const all=await wrap(db.transaction("entries").objectStore("entries").getAll());entries=new Map(all.map(e=>[e.id,e]))};
+const write=e=>new Promise((ok,no)=>{
+  if(!db)return no(new Error("no database"));
+  const t=db.transaction("entries","readwrite"),st=t.objectStore("entries");
+  if(e.text.trim()||e.pics.length)st.put(e);else st.delete(e.id);
+  t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);
+});
+const keep=async e=>{
+  e.updated=Date.now();
+  if(e.text.trim()||e.pics.length)entries.set(e.id,e);else entries.delete(e.id);
+  try{
+    await write(e);if(e===cur)$("status").textContent="Saved";
+    navigator.storage?.persist?.().catch(()=>{});
+    return true;
+  }catch{$("status").textContent="This couldn't be saved. The device may be out of space, or the browser may be in private mode.";return false}
+};
+const flush=()=>{if(timer){clearTimeout(timer);timer=0;keep(cur)}};
+$("text").oninput=()=>{cur.text=$("text").value;$("status").textContent="Saving...";clearTimeout(timer);timer=setTimeout(flush,500)};
+$("text").onblur=flush;
+
+// ---- Pictures and scans ----
+const thumbs=(box,e)=>{
+  box.querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));
+  box.replaceChildren(...e.pics.map((p,i)=>{
+    const b=document.createElement("button"),m=new Image();
+    m.src=URL.createObjectURL(p);m.alt="Journal page "+(i+1);b.append(m);b.onclick=()=>view(e,p);return b;
+  }));
+};
+const drawPics=()=>thumbs($("pics"),cur);
+// Like a scanner: work out how bright the paper is in each area, then turn that paper white
+const clean=(x,w,h)=>{
+  const im=x.getImageData(0,0,w,h),p=im.data,cell=Math.max(24,Math.round(Math.max(w,h)/32)),gw=Math.ceil(w/cell),gh=Math.ceil(h/cell);
+  for(let c=0;c<3;c++){
+    let g=new Float32Array(gw*gh);
+    for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
+      const hist=new Uint32Array(256);let n=0;
+      for(let y=gy*cell;y<Math.min(h,(gy+1)*cell);y+=2)for(let q=gx*cell;q<Math.min(w,(gx+1)*cell);q+=2){hist[p[(y*w+q)*4+c]]++;n++}
+      let v=255,sum=0;while(v>0&&(sum+=hist[v])<n*.15)v--;
+      g[gy*gw+gx]=Math.max(70,v);
+    }
+    for(let k=0;k<2;k++){
+      const o=new Float32Array(g.length);
+      for(let y=0;y<gh;y++)for(let q=0;q<gw;q++){
+        let t=0,n=0;
+        for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const Y=y+a,X=q+b;if(Y>=0&&X>=0&&Y<gh&&X<gw){t+=g[Y*gw+X];n++}}
+        o[y*gw+q]=t/n;
+      }
+      g=o;
+    }
+    for(let y=0;y<h;y++){
+      const fy=Math.min(gh-1,Math.max(0,y/cell-.5)),y0=fy|0,y1=Math.min(gh-1,y0+1),ty=fy-y0;
+      for(let q=0;q<w;q++){
+        const fx=Math.min(gw-1,Math.max(0,q/cell-.5)),x0=fx|0,x1=Math.min(gw-1,x0+1),tx=fx-x0;
+        const bg=(g[y0*gw+x0]*(1-tx)+g[y0*gw+x1]*tx)*(1-ty)+(g[y1*gw+x0]*(1-tx)+g[y1*gw+x1]*tx)*ty;
+        const i=(y*w+q)*4+c;p[i]=255*Math.min(1,Math.max(0,(p[i]/bg-.2)/.7));
+      }
+    }
+  }
+  x.putImageData(im,0,0);
+};
+const shrink=async(f,scan)=>{
+  const url=URL.createObjectURL(f),img=new Image();
+  try{
+    img.src=url;await img.decode();
+    const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    if(scan)clean(x,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("no image")),"image/jpeg",.8));
+  }finally{URL.revokeObjectURL(url)}
+};
+const addPics=async(ev,scan)=>{
+  const files=[...ev.target.files];ev.target.value="";if(!files.length)return;
+  flush();const e=cur;let bad=0;busy++;
+  $("status").textContent=scan?"Cleaning up your page...":"Adding...";
+  try{
+    for(const f of files){try{e.pics.push(await shrink(f,scan))}catch{bad++}}
+    const saved=bad===files.length||await keep(e);
+    if(e===cur){drawPics();if(bad&&saved)$("status").textContent="A picture couldn't be opened. Try a JPG or PNG."}
+  }finally{busy--}
+};
+$("scan").onclick=()=>$("scanfile").click();$("add").onclick=()=>$("addfile").click();
+$("scanfile").onchange=e=>addPics(e,true);$("addfile").onchange=e=>addPics(e,false);
+let seeing=null;
+const view=(e,p)=>{seeing=[e,p];$("big").src=URL.createObjectURL(p);$("viewer").showModal();$("viewer").scrollTop=0};
+$("viewer").onclose=()=>{URL.revokeObjectURL($("big").src);$("big").removeAttribute("src");seeing=null};
+$("removepic").onclick=async()=>{
+  if(!confirm("Remove this picture from your journal?"))return;
+  const [e,p]=seeing;e.pics=e.pics.filter(q=>q!==p);$("viewer").close();await keep(e);
+  if(e.id===cur.id)drawPics();if($("book").open)drawBook();
+};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+// ---- Favorites ----
+let favs=[];try{const f=JSON.parse(localStorage.getItem("favs"));if(Array.isArray(f))favs=f}catch{}
+const drawFav=()=>{const on=favs.some(f=>f.say===cur.say);$("fav").setAttribute("aria-pressed",on);$("fav").textContent=on?"♥ Favorite":"♡ Add to favorites"};
+const storeFavs=()=>{try{localStorage.setItem("favs",JSON.stringify(favs))}catch{$("status").textContent="This favorite couldn't be saved."}};
+const toggleFav=(say,ask)=>{favs=favs.some(f=>f.say===say)?favs.filter(f=>f.say!==say):[{say,ask},...favs];storeFavs();drawFav()};
+$("fav").onclick=()=>toggleFav(cur.say,cur.ask);
+
+// ---- Looking back ----
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+let tab="past";
+const go=()=>{$("book").close();show();scrollTo(0,0)};
+const clearList=()=>{$("list").querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));$("list").replaceChildren()};
+const drawBook=()=>{
+  clearList();const list=$("list"),past=tab==="past";
+  $("booktitle").textContent=past?"Look back":"Favorites";$("safe").hidden=!past;$("yearrow").hidden=true;
+  if(!past){
+    if(!favs.length)list.append(el("p","empty","No favorites yet. Tap the heart under a prompt to keep it here."));
+    for(const f of favs){
+      const c=el("article","card"),r=el("div","row"),a=el("button","","Write about it"),b=el("button","","Remove");
+      a.onclick=()=>{opened=null;back=0;pick=days.findIndex(d=>d[0]===f.say);if(pick<0)opened={date:iso(new Date()),...f};go()};
+      b.onclick=()=>{toggleFav(f.say,f.ask);drawBook()};
+      r.append(a,b);c.append(el("h4","",f.say),el("p","q",f.ask),r);list.append(c);
+    }
+    return;
+  }
+  const all=[...entries.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  if(!all.length){list.append(el("p","empty","Nothing here yet. What you write and scan will show up here, day by day."));return}
+  const years=[...new Set(all.map(e=>e.date.slice(0,4)))].reverse(),y=years.includes($("year").value)?$("year").value:years[0];
+  $("year").replaceChildren(...years.map(v=>new Option(v,v,false,v===y)));$("yearrow").hidden=false;
+  let month="";
+  for(const e of all.filter(e=>e.date.startsWith(y))){
+    if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);list.append(el("h3","",nice(e.date,{month:"long"})))}
+    const c=el("article","card"),p=el("div","pics"),b=el("button","","Open this day");
+    c.append(el("p","day",nice(e.date)),el("h4","",e.say),el("p","q",e.ask));
+    if(e.text.trim())c.append(el("p","t",e.text));
+    thumbs(p,e);if(e.pics.length)c.append(p);
+    b.onclick=()=>{opened=e;pick=-1;back=Math.max(0,Math.round((new Date(iso(new Date())+"T12:00")-new Date(e.date+"T12:00"))/864e5));go()};
+    c.append(b);list.append(c);
+  }
+};
+$("year").onchange=drawBook;
+const openBook=t=>{flush();tab=t;$("safenote").textContent="";drawBook();$("book").showModal();$("book").scrollTop=0};
+$("look").onclick=()=>openBook("past");$("favs").onclick=()=>openBook("favs");$("book").onclose=clearList;
+
+// ---- Backup: one line of text per entry, so a full year never has to fit in one string ----
+const dataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+$("backup").onclick=async()=>{
+  $("safenote").textContent="Preparing...";
+  try{
+    const parts=[JSON.stringify({journal:1,favs})+"\n"];
+    for(const e of entries.values())parts.push(new Blob([JSON.stringify({...e,pics:await Promise.all(e.pics.map(dataUrl))})+"\n"]));
+    const file=new File(parts,`journal-backup-${iso(new Date())}.txt`,{type:"text/plain"});
+    if(navigator.standalone&&navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]});$("safenote").textContent="Backup ready.";return}
+      catch(x){if(x.name==="AbortError"){$("safenote").textContent="Backup canceled.";return}}
+    }
+    const a=el("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $("safenote").textContent="Backup saved to your downloads.";
+  }catch{$("safenote").textContent="The backup couldn't be made."}
+};
+$("restore").onclick=()=>$("restorefile").click();
+$("restorefile").onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f)return;
+  $("safenote").textContent="Restoring...";let first=true,n=0;
+  const line=async l=>{
+    if(!l.trim())return;const o=JSON.parse(l);
+    if(first){
+      if(o.journal!==1)throw new Error("not a backup");first=false;
+      for(const v of o.favs||[])if(typeof v.say==="string"&&!favs.some(q=>q.say===v.say))favs.push({say:v.say,ask:String(v.ask)});
+      storeFavs();return;
+    }
+    if(!/^\d{4}-\d\d-\d\d$/.test(o.date)||typeof o.say!=="string"||typeof o.text!=="string"||!Array.isArray(o.pics))return;
+    const id=o.date+"|"+o.say,had=entries.get(id);
+    if(had&&had.updated>=o.updated)return; // keep whichever version is newer
+    const pics=[];for(const p of o.pics)if(/^data:image\/jpeg;base64,/.test(p))pics.push(await(await fetch(p)).blob());
+    const e={id,date:o.date,say:o.say,ask:String(o.ask),text:o.text,pics,updated:+o.updated||0};
+    await write(e);entries.set(id,e);n++;
+  };
+  try{
+    const rd=f.stream().getReader(),dec=new TextDecoder();let bits=[];
+    for(;;){
+      const {done,value}=await rd.read(),s=done?dec.decode():dec.decode(value,{stream:true}),ls=s.split("\n");
+      bits.push(ls[0]);
+      for(let i=1;i<ls.length;i++){await line(bits.join(""));bits=[ls[i]]}
+      if(done){await line(bits.join(""));break}
+    }
+    if(first)throw new Error("empty");
+    show();drawBook();$("safenote").textContent=n?`Restored ${n} ${n===1?"entry":"entries"}.`:"Everything in that backup is already here.";
+  }catch{show();drawBook();$("safenote").textContent=first?"That file isn't a journal backup.":`Something went wrong partway. ${n} entries were restored.`}
+};
+const show=()=>{
+  const d=new Date();seen=d.toDateString();
+  d.setHours(12);d.setDate(d.getDate()-back);
+  const n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  flush();
+  const [say,ask]=opened?[opened.say,opened.ask]:days[pick<0?n%days.length:pick];
+  const date=opened?opened.date:iso(pick<0?d:new Date());
+  $("date").textContent=opened?nice(date,{weekday:"long",month:"long",day:"numeric",year:"numeric"}):pick>=0?"Shuffled prompt":nice(date);
+  $("say").textContent=say;$("ask").textContent=ask;
+  $("next").disabled=back===0;$("today").disabled=back===0&&pick<0&&!opened;
+  $("prev").disabled=back>=days.length-1;
+  const id=date+"|"+say;
+  cur=entries.get(id)||{id,date,say,ask,text:"",pics:[]};
+  $("text").value=cur.text;$("status").textContent="";
+  drawPics();drawFav();
+};
+$("prev").onclick=()=>{opened=null;pick=-1;back++;show()};
+$("next").onclick=()=>{opened=null;pick=-1;back--;show()};
+$("today").onclick=()=>{opened=null;pick=-1;back=0;show()};
+// Shuffle deals through every prompt once before any comes back
+$("shuffle").onclick=()=>{
+  const now=$("say").textContent;
+  if(!deck.length){
+    deck=days.map((_,i)=>i).filter(i=>days[i][0]!==now);
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  }
+  opened=null;pick=deck.pop();show();
+};
+// Backgrounds: the choice is remembered on this device
+const scenes=[["sunrise","Sunrise","#ffc98a","#17483f"],["ocean","Ocean","#9adcf0","#0b4468"],["blossom","Blossom","#ffc4d3","#6e1f45"],["lavender","Lavender","#cdbcf5","#3b2670"],["night","Starry night","#33407c","#0e1534"]];
+const root=document.documentElement,vars=["sky","low","ink","sun","far","mid","land"];
+// Border and text colors: they stay the same on every background until reset
+const tints={edge:["edge","prev","borderTopColor"],say:["say-color","say","color"],ask:["ask-color","ask","color"]};
+let tint={};try{tint=JSON.parse(localStorage.getItem("tint"))||{}}catch{}
+const dye=()=>{
+  for(const k in tints){
+    const [input,sample,prop]=tints[k],ok=/^#[0-9a-f]{6}$/i.test(tint[k]);
+    if(ok)root.style.setProperty("--"+k,tint[k]);else root.style.removeProperty("--"+k);
+    const now=(getComputedStyle($(sample))[prop].match(/\d+/g)||[255,255,255]).slice(0,3);
+    $(input).value=ok?tint[k]:"#"+now.map(n=>(+n).toString(16).padStart(2,"0")).join("");
+  }
+  $("reset").hidden=!Object.keys(tint).length;
+};
+for(const k in tints)$(tints[k][0]).oninput=e=>{tint[k]=e.target.value;try{localStorage.setItem("tint",JSON.stringify(tint))}catch{}dye()};
+$("reset").onclick=()=>{tint={};try{localStorage.removeItem("tint")}catch{}dye()};
+let photo;try{photo=localStorage.getItem("photo")}catch{}
+const paint=v=>{
+  const own=/^#[0-9a-f]{6}$/i.test(v);
+  const pic=v==="photo"&&!!photo;
+  if(!own&&!pic&&!scenes.some(s=>s[0]===v))v="sunrise";
+  root.dataset.scene=own?"own":v;
+  vars.forEach(k=>root.style.removeProperty("--"+k));
+  if(own){
+    const [R,G,B]=[1,3,5].map(i=>{const c=parseInt(v.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});
+    const light=.2126*R+.7152*G+.0722*B>.2,mix=(n,c)=>`color-mix(in oklab,${v} ${n}%,${c})`;
+    const set={sky:v,low:light?mix(45,"white"):mix(80,"black"),ink:light?"#24101c":"#fff6e6",sun:light?mix(30,"white"):mix(70,"black"),far:mix(75,"#10201f"),mid:mix(50,"#10201f"),land:mix(22,"#10201f")};
+    vars.forEach(k=>root.style.setProperty("--"+k,set[k]));
+    $("own").value=v;
+  }
+  document.querySelectorAll("#scenes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));
+  document.querySelector(".sky").style.backgroundImage=pic?`url(${photo})`:"";
+  const dot=$("photo").querySelector("i");dot.style.backgroundImage=photo?`url(${photo})`:"";dot.textContent=photo?"":"+";
+  $("tools").hidden=!pic;
+  $("ownbox").style.background=own?"#ffffff2b":"";
+  dye();
+  try{localStorage.setItem("scene",v)}catch{}
+};
+$("ownbox").insertAdjacentHTML("beforebegin",scenes.map(([s,n,a,b])=>`<button data-s="${s}"><i style="background:linear-gradient(${a} 58%,${b} 58%)"></i>${n}</button>`).join(""));
+$("scenes").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="photo"&&(!photo||root.dataset.scene==="photo"))$("file").click();
+  else{$("note").textContent="";paint(b.dataset.s)}
+};
+// The photo is shrunk and kept only in this browser. It is never uploaded.
+$("swap").onclick=()=>$("file").click();
+$("drop").onclick=()=>{photo=null;try{localStorage.removeItem("photo")}catch{}paint("sunrise")};
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  try{
+    img.src=url;await img.decode();
+    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    photo=c.toDataURL("image/jpeg",.8);$("note").textContent="";
+    try{localStorage.setItem("photo",photo)}catch{$("note").textContent="The photo is showing, but this browser couldn't save it for next time."}
+    paint("photo");scrollTo(0,0);
+  }catch{$("note").textContent="That picture couldn't be opened. Try a JPG or PNG."}
+  URL.revokeObjectURL(url);
+};
+$("own").oninput=e=>paint(e.target.value);
+$("stars").innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${(i*61.8)%100}%" cy="${(i*37.3)%82}%" r="${1+i%3*.6}" fill="#fdf3d7" opacity="${.5+i%4*.15}"/>`).join("");
+let saved;try{saved=localStorage.getItem("scene")}catch{}
+paint(saved||"sunrise");
+// Move to the new day if the page was left open overnight, but never while someone is writing
+const roll=()=>{if(new Date().toDateString()!==seen&&!busy&&document.activeElement!==$("text")&&!document.querySelector("dialog[open]")){opened=null;pick=-1;back=0;show()}};
+document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden){flush();return}
+  if(!busy&&document.activeElement!==$("text")&&db){await load();cur=entries.get(cur.id)||cur;$("text").value=cur.text;drawPics()}
+  roll();
+});
+addEventListener("pagehide",()=>flush());setInterval(roll,60000);
+$("flowers").innerHTML=[[330,176,1],[385,182,.7],[440,184,1.15],[520,188,.75],[690,176,1.1],[750,174,.7],[815,168,1],[880,166,.8]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 14Q5 -14 0 -40" stroke="var(--far)" stroke-width="3" fill="none"/><path fill="var(--poppy)" d="M0-34C-26-36-24-62-9-60C-4-68 6-68 10-60C25-62 25-36 0-34Z"/><circle cy="-47" r="6" fill="#43172a"/></g>`).join("");
+show();
+(async()=>{
+  try{await openDb();await load()}catch{$("status").textContent="This browser can't save entries here. Private mode may be on.";return}
+  // Anything typed while the journal was still opening is kept
+  if(cur.text){const typed=cur.text;clearTimeout(timer);timer=0;const old=entries.get(cur.id);if(old){old.text=old.text?old.text+"\n"+typed:typed;cur=old}$("text").value=cur.text;drawPics();keep(cur)}
+  else show();
+})();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
